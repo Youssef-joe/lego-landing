@@ -12,6 +12,20 @@ export default function Footer() {
                 <span>BricoWerx</span>
               </a>
               <p>Building from the parts already at hand.</p>
+              <a
+                className="footer-badge"
+                href="https://mcprush.com/sciencewerx-inc/brico-feature-memory-mcp"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <img
+                  width={380}
+                  height={200}
+                  src="https://mcprush.com/badge/brico-feature-memory-mcp/card.svg"
+                  alt="BRICO feature memory MCP server"
+                  loading="lazy"
+                />
+              </a>
             </div>
             <div className="footer-col">
               <h4>Product</h4>
