@@ -1,6 +1,7 @@
 import BrandMark from '@/components/BrandMark';
 import Nav from '@/components/Nav';
 import Hero from '@/components/Hero';
+import McpRushBadge from '@/components/McpRushBadge';
 import ProofStrip from '@/components/ProofStrip';
 import Problem from '@/components/Problem';
 import HowItWorks from '@/components/HowItWorks';
@@ -23,6 +24,7 @@ export default function Page() {
       <Nav />
       <main>
         <Hero />
+        <McpRushBadge />
         <ProofStrip />
         <Problem />
         <HowItWorks />

@@ -371,14 +371,28 @@ section { scroll-margin-top: 80px; }
 .wl-field.has-error .wl-error { display: block; }
 .wl-micro { font-size: 14px; color: var(--body); margin-top: 4px; }
 
+/* ========== MCPRUSH VERIFIED BADGE ========== */
+.mcprush {
+  display: grid; grid-template-columns: 1fr; gap: 24px; align-items: center;
+  padding: 32px; border-radius: 32px;
+  background: var(--card); border: 1px solid var(--hairline);
+}
+.mcprush-copy { margin-top: 16px; font-size: 18px; line-height: 1.5; max-width: 46ch; }
+.mcprush-copy code { color: var(--terracotta-d); }
+.mcprush-meta { margin-top: 12px; font-family: var(--ff-mono); font-size: 13px; color: var(--body); }
+.mcprush-badge { display: block; width: 100%; max-width: 380px; justify-self: center; }
+.mcprush-badge img { display: block; width: 100%; height: auto; border-radius: 16px; }
+@media (min-width: 900px) {
+  .mcprush { grid-template-columns: 1fr 380px; gap: 40px; padding: 40px; }
+  .mcprush-badge { justify-self: end; }
+}
+
 /* ========== FOOTER ========== */
 .site-footer { padding: 48px 0 24px; }
 .footer-grid { display: grid; grid-template-columns: 2fr repeat(3, 1fr); gap: 48px; }
 @media (max-width: 768px) { .footer-grid { grid-template-columns: 1fr 1fr; gap: 32px; } }
 .footer-brand span { font-family: var(--ff-head); font-weight: 600; font-size: 18px; color: var(--ink); }
 .footer-brand p { margin-top: 8px; font-size: 14px; color: var(--body); }
-.footer-badge { display: inline-block; margin-top: 20px; max-width: 380px; }
-.footer-badge img { display: block; width: 100%; height: auto; border-radius: 16px; }
 .footer-col h4 { font-family: var(--ff-body); font-weight: 600; font-size: 14px; color: var(--ink); margin-bottom: 12px; }
 .footer-col ul { list-style: none; }
 .footer-col li { margin-bottom: 8px; }
