@@ -10,7 +10,7 @@ export default function Guard() {
         Guard is the part of BricoWerx that keeps a project safe, findable and affordable. It checks the code for security problems, search and
         AI-agent readiness, and risky or costly AI use; it fixes what is mechanical; and it remembers mistakes so no project repeats them.
       </p>
-      <Code>{`npm install -g bricowerx
+      <Code>{`curl -fsSL https://github.com/ScienceWerx-Inc/brico_release/releases/latest/download/install.sh | sh
 brico guard            # check everything
 brico guard --fix      # repair what is mechanical, show the rest`}</Code>
       <p>

@@ -154,7 +154,7 @@ export default function SiteCheck({ initial }: { initial?: string }) {
               This checks the live site from outside. <b>brico</b> checks the source: it finds the same SEO and AEO problems plus secrets, injection and risky AI usage, and fixes the mechanical
               ones on a separate copy you review first.
             </p>
-            <Code>{'npm install -g bricowerx\nbrico guard            # security, SEO, AEO and AI usage\nbrico guard --fix      # repair what is mechanical, show the rest'}</Code>
+            <Code>{'curl -fsSL https://github.com/ScienceWerx-Inc/brico_release/releases/latest/download/install.sh | sh\nbrico guard            # security, SEO and AEO\nbrico guard --fix      # repair what is mechanical, show the rest'}</Code>
             <p style={{ marginTop: 12 }}>
               <a href="/docs/guard">How Guard works</a> · <a href="/docs/console">Monitor every project in the Console</a> · <a href="/docs/mcp">Use it from your AI assistant (MCP)</a>
             </p>

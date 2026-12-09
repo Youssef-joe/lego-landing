@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useRef, useState } from 'react';
 import { LineChart, StatusStrip, shortTime } from '@/components/console/charts';
+import { useSession } from '@/components/console/Shell';
 import { Badge, StatusIcon, ago, checkGrade, isStale, pct, send, useApi, useToast, usd } from '@/components/console/ui';
 import { grade, type Grade } from '@/lib/console/score';
 import type { ConsoleEvent, MonitorAlert, MonitorCheck, Project, Severity } from '@/lib/console/types';
@@ -49,6 +50,7 @@ function PillarCell({ p }: { p: PillarSum }) {
 }
 
 export default function ConsoleOverview() {
+  const { role } = useSession();
   const { data, error, loading, reload } = useApi<Overview>('/api/console/overview');
   const toast = useToast();
   const dialog = useRef<HTMLDialogElement>(null);
@@ -229,7 +231,9 @@ export default function ConsoleOverview() {
           {data.checks.length === 0 ? (
             <div className="cx-card cx-empty">
               <h3>No uptime data yet</h3>
-              <p className="cx-muted">Point the monitoring workflow at this console (Setup, step 4).</p>
+              <p className="cx-muted">
+                {role === 'owner' ? 'Point the monitoring workflow at this console (Setup, step 4).' : 'Send a monitoring run report to see uptime and TLS here. Hosted uptime checks for workspaces are coming soon.'}
+              </p>
             </div>
           ) : (
             <div className="cx-stack">
@@ -316,7 +320,7 @@ export default function ConsoleOverview() {
           <div className="cx-field">
             <label htmlFor="np-repo">GitHub repository</label>
             <input id="np-repo" value={form.repo} onChange={(e) => setForm({ ...form, repo: e.target.value })} placeholder="influstudio/60-Arabia" />
-            <p className="cx-hint">Needed for “Run scan”.</p>
+            <p className="cx-hint">Optional. Links the project to its code.</p>
           </div>
           {formErr && <p className="cx-error" style={{ marginTop: 10 }}>{formErr}</p>}
           <div className="cx-row" style={{ marginTop: 18, justifyContent: 'flex-end' }}>

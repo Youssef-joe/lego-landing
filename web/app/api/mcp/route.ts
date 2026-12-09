@@ -1,9 +1,10 @@
-import { timingSafeEqual } from 'node:crypto';
 import { clientId, FetchError, LimitError, runCheck } from '@/lib/check/run';
 import type { SiteReport } from '@/lib/check/site';
 import { handleMcpPost, ToolError, type Tool } from '@/lib/mcp/server';
 import { isOpen } from '@/lib/console/score';
-import { addEvent, cleanProject, getProject, saveProject } from '@/lib/console/store';
+import { bearerAccess } from '@/lib/console/auth';
+import { addEvent, cleanProject, getProject, LimitReached, saveProject } from '@/lib/console/store';
+import { inTenant } from '@/lib/console/tenant';
 import { ActionError, listChecks, overview, projectDetail, runScan, triageFinding } from '@/lib/console/views';
 import { SEVERITIES, type Finding, type Slot } from '@/lib/console/types';
 
@@ -16,16 +17,6 @@ const VERSION = '1.0.0';
 
 // ---------- auth ----------
 
-function tokenState(req: Request): 'none' | 'valid' | 'invalid' {
-  const h = req.headers.get('authorization') ?? '';
-  if (!h) return 'none';
-  const token = h.startsWith('Bearer ') ? h.slice(7).trim() : '';
-  const expected = process.env['CONSOLE_MCP_TOKEN'] ?? '';
-  if (expected.length < 16 || !token) return 'invalid';
-  const a = Buffer.from(token);
-  const b = Buffer.from(expected);
-  return a.length === b.length && timingSafeEqual(a, b) ? 'valid' : 'invalid';
-}
 
 /** Browsers send Origin; a page on another site must not drive this server (DNS-rebinding guidance in the MCP spec). */
 function originAllowed(req: Request) {
@@ -70,7 +61,7 @@ const wrap = async <T,>(fn: () => Promise<T>) => {
   try {
     return await fn();
   } catch (e) {
-    if (e instanceof ActionError || e instanceof FetchError || e instanceof LimitError) throw new ToolError(e.message);
+    if (e instanceof ActionError || e instanceof FetchError || e instanceof LimitError || e instanceof LimitReached) throw new ToolError(e.message);
     throw e;
   }
 };
@@ -274,7 +265,7 @@ const INFO_PUBLIC = {
   title: 'BricoWerx',
   version: VERSION,
   instructions:
-    'check_site checks any public website for SEO, AEO (AI-agent readiness), security headers and TLS. To check and fix a codebase, install the brico CLI (npm i -g bricowerx) and its MCP server (brico mcp). With a BricoWerx Console token this server also lists and triages your projects.',
+    'check_site checks any public website for SEO, AEO (AI-agent readiness), security headers and TLS. To check and fix a codebase, install the brico CLI (see https://www.bricowerx.com/download) and run its MCP server (brico mcp). With a BricoWerx Console workspace key this server also lists and triages your projects.',
 };
 
 const INFO_CONSOLE = {
@@ -283,19 +274,28 @@ const INFO_CONSOLE = {
     'BricoWerx Console: the status of every project across observability (uptime, TLS), security, SEO, AEO and AI usage (Oversight). Start with list_projects, then get_project or list_findings. triage_finding records a decision with a note; run_scan starts a fresh scan on GitHub Actions. To fix findings in code, use the brico MCP tools (guard_project, fix_project) in the project checkout. check_site checks any public URL.',
 };
 
+const INFO_WORKSPACE = {
+  ...INFO_PUBLIC,
+  instructions:
+    'BricoWerx Console workspace: the status of your projects across security, SEO, AEO, AI usage and uptime, as sent by brico guard in CI. Start with list_projects, then get_project or list_findings. triage_finding records a decision with a note. To fix findings in code, use the brico MCP tools (guard_project, fix_project) in the project checkout. check_site checks any public URL.',
+};
+
 export async function POST(req: Request) {
   if (!originAllowed(req)) return Response.json({ error: 'Cross-origin requests are not allowed.' }, { status: 403 });
-  const t = tokenState(req);
-  if (t === 'invalid') {
+  // No token: public tools. The owner's CONSOLE_MCP_TOKEN or a workspace key: that workspace's console.
+  const access = await bearerAccess(req, 'CONSOLE_MCP_TOKEN');
+  if (access === null) {
     return Response.json(
-      { jsonrpc: '2.0', id: null, error: { code: -32001, message: 'Invalid token. Leave it out for the public check_site tool, or use the console’s CONSOLE_MCP_TOKEN.' } },
+      { jsonrpc: '2.0', id: null, error: { code: -32001, message: 'Invalid token. Leave it out for the public check_site tool, or use your workspace key from bricowerx.com/console.' } },
       { status: 401, headers: { 'www-authenticate': 'Bearer realm="bricowerx-console"' } },
     );
   }
-  const ctx: Ctx = { console: t === 'valid', who: clientId(req) };
-  return ctx.console
-    ? handleMcpPost(req, [...consoleTools, checkSiteTool], INFO_CONSOLE, ctx)
-    : handleMcpPost(req, [checkSiteTool], INFO_PUBLIC, ctx);
+  if (access === 'none') return handleMcpPost(req, [checkSiteTool], INFO_PUBLIC, { console: false, who: clientId(req) });
+  const ctx: Ctx = { console: true, who: clientId(req) };
+  // Starting scans on GitHub uses the owner's token, so workspaces don't get run_scan.
+  const tools = access.role === 'owner' ? consoleTools : consoleTools.filter((t) => t.name !== 'run_scan');
+  const info = access.role === 'owner' ? INFO_CONSOLE : INFO_WORKSPACE;
+  return inTenant(access.tenant, () => handleMcpPost(req, [...tools, checkSiteTool], info, ctx));
 }
 
 /** No server-initiated stream: every answer comes back on the POST. */

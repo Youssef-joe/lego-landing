@@ -19,6 +19,7 @@ import {
   snapshots,
   uptime,
 } from './store';
+import { isOwner } from './tenant';
 import { SLOTS, TRIAGE_STATES, type TriageState } from './types';
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -74,8 +75,9 @@ export async function overview() {
     events,
     alerts,
     lastRun: run,
-    ingestConfigured: (process.env['CONSOLE_INGEST_TOKEN'] ?? '').length >= 16,
-    runConfigured: Boolean(process.env['CONSOLE_GITHUB_TOKEN']),
+    // Workspaces send with their own key, so they are always ready to receive.
+    ingestConfigured: !isOwner() || (process.env['CONSOLE_INGEST_TOKEN'] ?? '').length >= 16,
+    runConfigured: isOwner() && Boolean(process.env['CONSOLE_GITHUB_TOKEN']),
   };
 }
 
@@ -107,7 +109,7 @@ export async function projectDetail(slug: string) {
     checks,
     alerts: alerts.filter((a) => ids.has(a.checkId)).slice(0, 50),
     events: events.filter((e) => e.project === slug).slice(0, 50),
-    runConfigured: Boolean(process.env['CONSOLE_GITHUB_TOKEN']),
+    runConfigured: isOwner() && Boolean(process.env['CONSOLE_GITHUB_TOKEN']),
   };
 }
 
@@ -151,6 +153,9 @@ const DEFAULT_WORKFLOW = 'brico-console.yml';
 
 /** Starts the project's scan workflow on GitHub Actions. */
 export async function runScan(slug: string, by?: string) {
+  if (!isOwner()) {
+    throw new ActionError('Starting scans from here is for the site owner. Your CI scans on every push: see Setup for the workflow.', 403);
+  }
   const token = process.env['CONSOLE_GITHUB_TOKEN'];
   if (!token) {
     throw new ActionError('Scans can’t be started from here yet: set CONSOLE_GITHUB_TOKEN (a GitHub token with Actions: write on the project repos).', 503);
