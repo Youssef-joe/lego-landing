@@ -9,6 +9,30 @@ const CACHE_SEC = 600;
 
 export class LimitError extends Error {}
 
+/**
+ * Storage must never take the free checker down. Each call gets 1.5 s; if the
+ * store is slow or gone, limits fall back to a per-instance memory counter
+ * and the cache is skipped.
+ */
+const STORE_MS = 1500;
+function withTimeout<T>(p: Promise<T>): Promise<T> {
+  return Promise.race([p, new Promise<T>((_, reject) => setTimeout(() => reject(new Error('store timeout')), STORE_MS))]);
+}
+const memory = new Map<string, { n: number; exp: number }>();
+async function count(key: string, ttlSec: number): Promise<number> {
+  try {
+    return await withTimeout(db.incr(key, ttlSec));
+  } catch (e) {
+    console.warn('[check] store unavailable, counting in memory:', e instanceof Error ? e.message : e);
+    const now = Date.now();
+    const hit = memory.get(key);
+    const next = hit && hit.exp > now ? { n: hit.n + 1, exp: hit.exp } : { n: 1, exp: now + ttlSec * 1000 };
+    memory.set(key, next);
+    if (memory.size > 5000) for (const [k, v] of memory) if (v.exp <= now) memory.delete(k);
+    return next.n;
+  }
+}
+
 const hash = (s: string) => createHash('sha256').update(s).digest('hex').slice(0, 32);
 
 /** The client address Vercel saw. Only a hash of it is stored. */
@@ -25,19 +49,19 @@ export function clientId(req: Request) {
 export async function runCheck(input: string, who: string | null): Promise<{ report: SiteReport; cached: boolean }> {
   const target = parseTarget(input); // reject bad input before spending quota
   const cacheKey = `check:cache:${hash(target.toString())}`;
-  const cached = await db.getex<SiteReport>(cacheKey).catch(() => null);
+  const cached = await withTimeout(db.getex<SiteReport>(cacheKey)).catch(() => null);
   if (cached) return { report: cached, cached: true };
 
   const hour = new Date().toISOString().slice(0, 13);
   if (who) {
-    const n = await db.incr(`check:ip:${who}:${hour}`, 3600);
+    const n = await count(`check:ip:${who}:${hour}`, 3600);
     if (n > PER_IP_PER_HOUR) throw new LimitError(`That’s ${PER_IP_PER_HOUR} checks this hour. Try again later, or run \`brico seo\` locally for unlimited checks.`);
   }
-  const g = await db.incr(`check:all:${hour}`, 3600);
+  const g = await count(`check:all:${hour}`, 3600);
   if (g > GLOBAL_PER_HOUR) throw new LimitError('The checker is busy right now. Try again in a few minutes.');
 
   const report = await checkSite(target.toString());
-  await db.setex(cacheKey, report, CACHE_SEC).catch(() => undefined);
+  await withTimeout(db.setex(cacheKey, report, CACHE_SEC)).catch(() => undefined);
   return { report, cached: false };
 }
 
