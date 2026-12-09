@@ -29,6 +29,7 @@ export default function Nav() {
               <li><a href="#ai">For AI</a></li>
               <li><a href="#guard">Guard</a></li>
               <li><a href="/builder">Builder</a></li>
+              <li><a href="/download">Download</a></li>
             </ul>
           </nav>
           <div className="nav-cta">

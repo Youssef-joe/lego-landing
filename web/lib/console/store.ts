@@ -1,4 +1,5 @@
 import * as db from './kv';
+import { isOwner, tkey } from './tenant';
 import { slugify, type Normalized } from './normalize';
 import { counts, emptyCounts, isOpen, score } from './score';
 import {
@@ -17,17 +18,23 @@ import {
   type Triage,
 } from './types';
 
+// Every key is scoped to the request's workspace (see tenant.ts).
 const K = {
-  projects: 'console:projects',
-  snap: (p: string, s: Slot) => `console:snap:${p}:${s}`,
-  hist: (p: string, s: Slot) => `console:hist:${p}:${s}`,
-  triage: (p: string) => `console:triage:${p}`,
-  events: 'console:events',
-  checks: 'console:mon:checks',
-  checkHist: (id: string) => `console:mon:hist:${id}`,
-  alerts: 'console:mon:alerts',
-  lastRun: 'console:mon:last',
+  projects: () => tkey('console:projects'),
+  snap: (p: string, s: Slot) => tkey(`console:snap:${p}:${s}`),
+  hist: (p: string, s: Slot) => tkey(`console:hist:${p}:${s}`),
+  triage: (p: string) => tkey(`console:triage:${p}`),
+  events: () => tkey('console:events'),
+  checks: () => tkey('console:mon:checks'),
+  checkHist: (id: string) => tkey(`console:mon:hist:${id}`),
+  alerts: () => tkey('console:mon:alerts'),
+  lastRun: () => tkey('console:mon:last'),
 };
+
+/** Free workspaces share one small database, so they get limits. */
+export const LIMITS = { projects: 5, checks: 20, findings: 400 };
+
+export class LimitReached extends Error {}
 
 const HISTORY_CAP = 120;
 /** About a week of 10-minute monitoring runs. */
@@ -38,12 +45,12 @@ const slotPillar = (s: Slot): Pillar => (s === 'ai-code' || s === 'ai-usage' ? '
 // ---------- projects ----------
 
 export async function listProjects(): Promise<Project[]> {
-  const all = await db.hgetall<Project>(K.projects);
+  const all = await db.hgetall<Project>(K.projects());
   return Object.values(all).sort((a, b) => a.name.localeCompare(b.name));
 }
 
 export async function getProject(slug: string): Promise<Project | null> {
-  return (await db.hgetall<Project>(K.projects))[slug] ?? null;
+  return (await db.hgetall<Project>(K.projects()))[slug] ?? null;
 }
 
 export function cleanProject(input: Partial<Project>, existing?: Project | null): Project {
@@ -71,12 +78,25 @@ export function cleanProject(input: Partial<Project>, existing?: Project | null)
 }
 
 export async function saveProject(p: Project) {
-  await db.hset(K.projects, p.slug, p);
+  if (!isOwner()) {
+    const all = await db.hgetall<Project>(K.projects());
+    if (!all[p.slug] && Object.keys(all).length >= LIMITS.projects) {
+      throw new LimitReached(`A free workspace holds ${LIMITS.projects} projects. Remove one in its Settings first.`);
+    }
+  }
+  await db.hset(K.projects(), p.slug, p);
 }
 
 export async function deleteProject(slug: string) {
-  await db.hdel(K.projects, slug);
+  await db.hdel(K.projects(), slug);
   await db.del(...SLOTS.flatMap((s) => [K.snap(slug, s), K.hist(slug, s)]), K.triage(slug));
+}
+
+/** Removes everything the current workspace stored. */
+export async function deleteAllData() {
+  const [projects, checks] = await Promise.all([listProjects(), db.hgetall<MonitorCheck>(K.checks())]);
+  for (const p of projects) await deleteProject(p.slug);
+  await db.del(K.projects(), K.events(), K.checks(), K.alerts(), K.lastRun(), ...Object.keys(checks).map((id) => K.checkHist(id)));
 }
 
 // ---------- triage ----------
@@ -93,11 +113,11 @@ export async function setTriage(slug: string, key: string, t: Triage | null) {
 // ---------- events ----------
 
 export async function addEvent(e: Omit<ConsoleEvent, 'at'> & { at?: string }) {
-  await db.push(K.events, { at: new Date().toISOString(), ...e }, 300);
+  await db.push(K.events(), { at: new Date().toISOString(), ...e }, 300);
 }
 
 export async function listEvents(n = 60) {
-  return db.range<ConsoleEvent>(K.events, n);
+  return db.range<ConsoleEvent>(K.events(), n);
 }
 
 // ---------- ingest ----------
@@ -126,6 +146,12 @@ export async function ingest(n: Normalized, projectHint?: string): Promise<Inges
   const triage = await getTriage(slug);
 
   for (const snap of n.snapshots) {
+    if (!isOwner() && snap.findings.length > LIMITS.findings) {
+      const rank = { critical: 0, high: 1, medium: 2, low: 3, info: 4 } as Record<string, number>;
+      const total = snap.findings.length;
+      snap.findings = [...snap.findings].sort((a, b) => (rank[a.severity] ?? 5) - (rank[b.severity] ?? 5)).slice(0, LIMITS.findings);
+      await addEvent({ project: slug, level: 'info', text: `Kept the ${LIMITS.findings} most serious of ${total} findings (free workspace limit)` });
+    }
     const prev = await db.get<Snapshot>(K.snap(slug, snap.slot));
     await db.set(K.snap(slug, snap.slot), snap);
     const open = snap.findings.filter((f) => isOpen(f, triage));
@@ -156,9 +182,14 @@ export async function ingest(n: Normalized, projectHint?: string): Promise<Inges
 }
 
 async function ingestMonitor(n: Extract<Normalized, { kind: 'monitor' }>): Promise<IngestResult> {
-  const before = await db.hgetall<MonitorCheck>(K.checks);
+  const before = await db.hgetall<MonitorCheck>(K.checks());
+  let room = isOwner() ? Infinity : LIMITS.checks - Object.keys(before).length;
   for (const c of n.checks) {
-    await db.hset(K.checks, c.id, c);
+    if (!before[c.id]) {
+      if (room <= 0) continue;
+      room--;
+    }
+    await db.hset(K.checks(), c.id, c);
     await db.push(K.checkHist(c.id), { t: c.checkedAt, s: c.status, ms: c.latencyMs } satisfies MonitorPoint, CHECK_HISTORY_CAP);
     const was = before[c.id]?.reported;
     if (was && was !== c.reported) {
@@ -169,8 +200,8 @@ async function ingestMonitor(n: Extract<Normalized, { kind: 'monitor' }>): Promi
       });
     }
   }
-  for (const a of n.alerts) await db.push(K.alerts, a, 300);
-  await db.set(K.lastRun, { runId: n.runId, runUrl: n.runUrl, generatedAt: n.generatedAt });
+  for (const a of n.alerts) await db.push(K.alerts(), a, 300);
+  await db.set(K.lastRun(), { runId: n.runId, runUrl: n.runUrl, generatedAt: n.generatedAt });
   return { kind: 'monitor', checks: n.checks.length, alerts: n.alerts.length };
 }
 
@@ -198,7 +229,7 @@ export function uptime(points: MonitorPoint[], sinceMs: number): number | null {
 }
 
 export async function listChecks(): Promise<MonitorCheck[]> {
-  return Object.values(await db.hgetall<MonitorCheck>(K.checks)).sort((a, b) => a.name.localeCompare(b.name));
+  return Object.values(await db.hgetall<MonitorCheck>(K.checks())).sort((a, b) => a.name.localeCompare(b.name));
 }
 
 export async function checkHistory(id: string, n = CHECK_HISTORY_CAP) {
@@ -206,11 +237,11 @@ export async function checkHistory(id: string, n = CHECK_HISTORY_CAP) {
 }
 
 export async function listAlerts(n = 100) {
-  return db.range<MonitorAlert>(K.alerts, n);
+  return db.range<MonitorAlert>(K.alerts(), n);
 }
 
 export async function lastRun() {
-  return db.get<{ runId: string; runUrl?: string; generatedAt: string }>(K.lastRun);
+  return db.get<{ runId: string; runUrl?: string; generatedAt: string }>(K.lastRun());
 }
 
 export async function snapshots(slug: string): Promise<Partial<Record<Slot, Snapshot>>> {

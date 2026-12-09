@@ -18,18 +18,18 @@ export default function GettingStarted() {
       </p>
 
       <h3 id="install-script">Install script (macOS, Linux)</h3>
-      <Code>{`curl -fsSL https://raw.githubusercontent.com/ScienceWerx-Inc/bricowerx/main/scripts/install.sh | sh`}</Code>
+      <Code>{`curl -fsSL https://github.com/ScienceWerx-Inc/brico_release/releases/latest/download/install.sh | sh`}</Code>
       <p>
         The script downloads the release binary for your OS and architecture, checks it against the release&rsquo;s{' '}
         <code>SHA256SUMS.txt</code>, and installs it to <code>~/.local/bin</code>. To change that, set these variables
         before running it:
       </p>
       <Code>{`# install a specific version into /usr/local/bin
-curl -fsSL https://raw.githubusercontent.com/ScienceWerx-Inc/bricowerx/main/scripts/install.sh \\
+curl -fsSL https://github.com/ScienceWerx-Inc/brico_release/releases/latest/download/install.sh \\
   | BRICO_VERSION=0.1.0 BRICO_INSTALL_DIR=/usr/local/bin sh`}</Code>
 
       <h3 id="install-npm">npm</h3>
-      <Code>{`npm install -g brico`}</Code>
+      <Code>{`npm install -g bricowerx`}</Code>
       <p>The npm package downloads the same checksummed release binary.</p>
 
       <h3 id="install-source">From source</h3>

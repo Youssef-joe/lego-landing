@@ -42,7 +42,7 @@ const TOOLS = [
     tag: 'Console',
     cmd: '/console',
     title: 'Every project on one screen',
-    body: 'Scores per area, trends, incidents and AI spend for all your projects. Triage findings with a note, and start a fresh scan from the page.',
+    body: 'Scores per area, trends and findings for all your projects, sent by your CI. Triage with a note. Free workspace, no email needed.',
     color: 'var(--ochre)',
   },
 ];
@@ -148,16 +148,16 @@ export default function Guard() {
               <span><b>scan_ai_usage</b>, <b>analyze_ai_spend</b>: audit AI calls and spend.</span>
             </li>
             <li>
-              <code>bricowerx.com/api/mcp</code>
-              <span><b>check_site</b> for anyone; with a Console token, your projects, findings, triage and scans.</span>
+              <code>www.bricowerx.com/api/mcp</code>
+              <span><b>check_site</b> for anyone; with your workspace key, your projects, findings and triage.</span>
             </li>
           </ul>
         </div>
 
         <p className="reveal" style={{ textAlign: 'center', marginTop: 40, display: 'flex', gap: 16, justifyContent: 'center', flexWrap: 'wrap' }}>
-          <a className="btn-fill" href="/docs/guard">Read how Guard works</a>
-          <a className="btn-text" href="/docs/mcp">Set up the MCP servers →</a>
-          <a className="btn-text" href="/console">Open the Console →</a>
+          <a className="btn-fill" href="/download">Download for free</a>
+          <a className="btn-text" href="/console">Start a free workspace →</a>
+          <a className="btn-text" href="/docs/guard">Read how Guard works →</a>
         </p>
       </div>
     </section>

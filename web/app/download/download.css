@@ -1,0 +1,31 @@
+.dl .ck-main { max-width: 960px; }
+.dl h2 { font-size: 1.35rem; }
+.dl h3 { font-size: 1.05rem; margin-bottom: 8px; }
+.dl-web { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 18px; }
+.dl-tile { display: block; color: inherit; transition: border-color .15s, transform .15s; }
+.dl-tile:hover { border-color: var(--terracotta); text-decoration: none; transform: translateY(-1px); }
+.dl-tile h2 { margin: 8px 0 4px; }
+.dl-tag { display: inline-block; font-size: 12px; font-weight: 600; color: var(--terracotta); background: rgba(193, 85, 44, .08); padding: 2px 8px; border-radius: 999px; }
+.dl-sec { margin-top: 18px; padding: 24px; }
+.dl-sec .cx-code { margin-top: 10px; }
+.dl-head { margin-bottom: 16px; }
+.dl-head h2 { margin-bottom: 4px; }
+.dl-os { display: inline-flex; gap: 4px; padding: 4px; background: var(--card); border: 1px solid var(--hairline); border-radius: 10px; margin-bottom: 12px; }
+.dl-os button { padding: 6px 14px; border: none; border-radius: 7px; background: transparent; color: #857D73; font: inherit; font-size: 14px; cursor: pointer; }
+.dl-os button[aria-selected="true"] { background: var(--page); color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+.dl-steps p { font-size: 15px; }
+.dl-files { list-style: none; padding: 0; margin: 14px 0 8px; border: 1px solid var(--hairline); border-radius: 10px; }
+.dl-files li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px; font-size: 14px; }
+.dl-files li + li { border-top: 1px solid var(--hairline); }
+.dl-two { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.dl-two .cx-btn { display: inline-block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dl-soon { background: var(--card); }
+.dl-soon-list { margin: 0; padding-left: 18px; font-size: 15px; }
+.dl-soon-list li + li { margin-top: 8px; }
+@media (max-width: 720px) {
+  .dl-web, .dl-two { grid-template-columns: 1fr; }
+  .dl-sec { padding: 18px; }
+}
+.dl-two > div, .dl-web > * { min-width: 0; }
+@media (max-width: 720px) { .dl-two .cx-btn { white-space: normal; text-align: center; } }
+@media (max-width: 600px) { .dl .cx-nav a:nth-child(n + 3) { display: none; } }

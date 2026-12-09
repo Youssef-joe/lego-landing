@@ -24,7 +24,7 @@ export default function Mcp() {
 
       <h2 id="brico">brico mcp</h2>
       <p>Install the CLI once, then add the server:</p>
-      <Code title="Claude Code">{`npm install -g bricowerx
+      <Code title="Claude Code">{`curl -fsSL https://github.com/ScienceWerx-Inc/brico_release/releases/latest/download/install.sh | sh
 claude mcp add brico -- brico mcp`}</Code>
       <Code title="Cursor (~/.cursor/mcp.json), VS Code, Claude Desktop" lang="json">{`{
   "mcpServers": {
@@ -66,36 +66,36 @@ claude mcp add brico -- brico mcp`}</Code>
       <h2 id="console">Console MCP (hosted)</h2>
       <p>
         One URL, two levels. Without a token it offers <code>check_site</code>, the same check as the{' '}
-        <a href="/check">free site checker</a>, to anyone. With your Console token it adds your projects.
+        <a href="/check">free site checker</a>, to anyone. With your <a href="/console">Console workspace key</a> it adds your projects.
       </p>
       <Code title="Claude Code">{`# anyone: check_site
-claude mcp add --transport http bricowerx https://bricowerx.com/api/mcp
+claude mcp add --transport http bricowerx https://www.bricowerx.com/api/mcp
 
-# your Console: projects, findings, triage, scans
-claude mcp add --transport http bricowerx-console https://bricowerx.com/api/mcp \\
-  --header "Authorization: Bearer $CONSOLE_MCP_TOKEN"`}</Code>
+# your Console workspace: projects, findings, triage
+claude mcp add --transport http bricowerx-console https://www.bricowerx.com/api/mcp \\
+  --header "Authorization: Bearer $BRICOWERX_KEY"`}</Code>
       <Code title="Cursor / VS Code" lang="json">{`{
   "mcpServers": {
     "bricowerx-console": {
-      "url": "https://bricowerx.com/api/mcp",
-      "headers": { "Authorization": "Bearer <CONSOLE_MCP_TOKEN>" }
+      "url": "https://www.bricowerx.com/api/mcp",
+      "headers": { "Authorization": "Bearer <your workspace key>" }
     }
   }
 }`}</Code>
       <Table
-        head={['Tool', 'Needs token', 'What it does']}
+        head={['Tool', 'Needs key', 'What it does']}
         rows={[
           [<code key="1">check_site</code>, 'No', 'SEO, AEO, security headers and TLS of any public URL, with a score per area and how to fix each finding.'],
           [<code key="2">list_projects</code>, 'Yes', 'Every project with uptime, scores per area and AI spend. Start here.'],
           [<code key="3">get_project</code>, 'Yes', 'One project: scores, monitoring checks, incidents, activity, spend.'],
           [<code key="4">list_findings</code>, 'Yes', 'Open findings in an area, most severe first, with file:line, fix and key.'],
           [<code key="5">triage_finding</code>, 'Yes', 'Acknowledge, accept as a risk, mark a false positive (with a note), or reopen.'],
-          [<code key="6">run_scan</code>, 'Yes', 'Start the project’s scan workflow on GitHub Actions.'],
+          [<code key="6">run_scan</code>, 'Owner', 'Start the project’s scan workflow on GitHub Actions (site owner only).'],
           [<code key="7">list_services · add_project</code>, 'Yes', 'Every uptime/TLS check; add a project before its first report.'],
         ]}
       />
       <p>
-        The token is <code>CONSOLE_MCP_TOKEN</code>, set on the deployment (see <DocLink to="console">Console</DocLink>). Without a token,{' '}
+        The key is the one you got when you opened your workspace (see <DocLink to="console">Console</DocLink>). Without a key,{' '}
         <code>check_site</code> has the same hourly limit as the web page.
       </p>
 

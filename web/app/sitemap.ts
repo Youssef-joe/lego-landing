@@ -1,0 +1,17 @@
+import type { MetadataRoute } from 'next';
+import { DOCS, docHref } from '@/lib/docs';
+
+const SITE = 'https://www.bricowerx.com';
+
+export default function sitemap(): MetadataRoute.Sitemap {
+  const pages: MetadataRoute.Sitemap = [
+    { url: `${SITE}/`, changeFrequency: 'weekly', priority: 1 },
+    { url: `${SITE}/download`, changeFrequency: 'weekly', priority: 0.9 },
+    { url: `${SITE}/check`, changeFrequency: 'monthly', priority: 0.9 },
+    { url: `${SITE}/builder`, changeFrequency: 'monthly', priority: 0.6 },
+  ];
+  for (const section of DOCS) {
+    for (const p of section.pages) pages.push({ url: `${SITE}${docHref(p.slug)}`, changeFrequency: 'monthly', priority: 0.7 });
+  }
+  return pages;
+}

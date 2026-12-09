@@ -1,5 +1,6 @@
 'use client';
 
+import { useSession } from '@/components/console/Shell';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
@@ -61,6 +62,7 @@ function obsGrade(checks: Detail['checks']): Grade {
 }
 
 export default function ProjectPage() {
+  const { role } = useSession();
   const { slug } = useParams<{ slug: string }>();
   const router = useRouter();
   const { data, error, loading, reload } = useApi<Detail>(`/api/console/projects/${slug}`);
@@ -125,7 +127,7 @@ export default function ProjectPage() {
         </div>
         <div className="cx-row">
           <button type="button" className="cx-btn-ghost" onClick={reload} disabled={loading}>{loading ? 'Refreshing…' : 'Refresh'}</button>
-          <button
+          {role === 'owner' && <button
             type="button"
             className="cx-btn"
             onClick={runScan}
@@ -133,7 +135,7 @@ export default function ProjectPage() {
             title={!data.runConfigured ? 'Set CONSOLE_GITHUB_TOKEN to start scans from here' : !p.repo ? 'Set the repository in Settings' : 'Run brico guard on GitHub Actions'}
           >
             {running ? 'Starting…' : 'Run scan'}
-          </button>
+          </button>}
         </div>
       </div>
 
