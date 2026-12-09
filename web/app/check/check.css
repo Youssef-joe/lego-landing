@@ -1,0 +1,10 @@
+.ck .ck-main { max-width: 1040px; }
+.ck h1 { font-size: clamp(1.9rem, 4vw, 2.75rem); max-width: 24ch; }
+.ck-lead { font-size: 18px; margin: 12px 0 24px; max-width: 62ch; }
+.ck-form { display: flex; gap: 10px; flex-wrap: wrap; }
+.ck-form input { flex: 1 1 260px; font-size: 17px !important; padding: 12px 14px !important; border-radius: 999px !important; }
+.ck-form .cx-btn { padding: 12px 24px; font-size: 16px; }
+.ck-note { margin-top: 10px; }
+.ck-pass { display: flex; gap: 10px; align-items: center; padding: 10px 16px; border-bottom: 1px solid var(--mist); font-size: 14px; color: var(--ink); }
+.ck-pass:last-child { border-bottom: none; }
+

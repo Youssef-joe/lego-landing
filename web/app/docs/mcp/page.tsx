@@ -6,91 +6,106 @@ export const metadata = docMetadata('mcp');
 export default function Mcp() {
   return (
     <DocPage slug="mcp">
-      <Callout kind="planned">
+      <p>
+        BricoWerx gives your AI assistant three{' '}
+        <a href="https://modelcontextprotocol.io" target="_blank" rel="noreferrer">
+          Model Context Protocol
+        </a>{' '}
+        servers. Use one, two or all three, in Claude Code, Cursor, VS Code, Claude Desktop or any MCP client.
+      </p>
+      <Table
+        head={['Server', 'Runs', 'For']}
+        rows={[
+          [<code key="b">brico mcp</code>, 'On your machine (stdio)', 'Reusing features you built before, and checking and fixing the project you are in'],
+          [<code key="o">oversight mcp</code>, 'On your machine (stdio)', 'Auditing how the code uses AI, and what it spends'],
+          [<code key="c">bricowerx.com/api/mcp</code>, 'Hosted (HTTP)', 'check_site for any website; with a token, your Console: projects, findings, triage, scans'],
+        ]}
+      />
+
+      <h2 id="brico">brico mcp</h2>
+      <p>Install the CLI once, then add the server:</p>
+      <Code title="Claude Code">{`npm install -g bricowerx
+claude mcp add brico -- brico mcp`}</Code>
+      <Code title="Cursor (~/.cursor/mcp.json), VS Code, Claude Desktop" lang="json">{`{
+  "mcpServers": {
+    "brico": { "command": "npx", "args": ["-y", "bricowerx", "mcp"] }
+  }
+}`}</Code>
+      <p>It runs in your project&rsquo;s folder; every tool also takes a <code>project_path</code>.</p>
+      <Table
+        head={['Tool', 'What the assistant uses it for']}
+        rows={[
+          [<code key="1">guard_project</code>, 'Check the project: security and suspicious code, SEO and AEO, AI usage (runs Oversight), and taught lessons. Changes nothing.'],
+          [<code key="2">fix_project</code>, 'Repair what is mechanical on a separate worktree, verified by the project’s own checks and a rescan. Applies only after you confirm in the client.'],
+          [<code key="3">get_lessons</code>, 'Mistakes already found or fixed in your projects, as rules to follow before writing AI, auth or public-page code.'],
+          [<code key="4">teach_lesson</code>, 'Remember a mistake so no project repeats it. Waits for your brico lessons approve.'],
+          [<code key="5">search_features</code>, 'Search the features you built before, each with a fit score for this project.'],
+          [<code key="6">fit_feature · adapt_feature</code>, 'What changes to port a feature here, and a file-by-file plan.'],
+          [<code key="7">get_feature · list_features · remember_feature · project_profile</code>, 'Read a feature’s source, list memory, save a new feature, and describe this project’s stack.'],
+        ]}
+      />
+      <Callout kind="note">
         <p>
-          The MCP server is part of the knowledge layer, the phase now in progress. <code>brico mcp</code> is not in the
-          released binary yet. This page describes the planned interface so you can plan around it. Tool names and
-          fields may still change before release.
+          <code>fix_project</code> with <code>apply: true</code> asks <em>you</em>, through the client, before touching your files. A client that can&rsquo;t ask
+          gets &ldquo;Not applied&rdquo; and the command to run yourself.
         </p>
       </Callout>
 
-      <h2 id="why">Why an MCP server</h2>
-      <p>
-        An AI coding assistant that doesn&rsquo;t know what your team has already built will write it again. Indexing the
-        whole repository is the usual fix, but it is slow and expensive and still misses code in other repositories.{' '}
-        <code>brico mcp</code> gives the assistant a librarian instead of the whole library. Before writing anything,
-        it asks the Vault what already exists and gets a small, precise answer, typically a few hundred tokens.
-      </p>
-      <p>
-        It speaks the{' '}
-        <a href="https://modelcontextprotocol.io" target="_blank" rel="noreferrer">
-          Model Context Protocol
-        </a>
-        , so it works with Claude, Cursor, IDE agents, internal copilots and any other MCP client.
-      </p>
-
-      <h2 id="tools">Planned tools</h2>
+      <h2 id="oversight">oversight mcp</h2>
+      <Code title="Claude Code">{`claude mcp add oversight -- oversight mcp`}</Code>
       <Table
-        head={['Tool', 'Returns']}
+        head={['Tool', 'What it does']}
         rows={[
-          [<code key="s">search_pieces(query, kind?)</code>, 'Bricks that match the meaning of the query, not just its words. kind narrows the results.'],
-          [<code key="g">get_piece(name, level)</code>, 'One brick at the level of detail the caller asks for: card, surface, summary or full source.'],
-          [<code key="p">plan_reuse(task)</code>, 'For a task description: which bricks to reuse, and what is genuinely new.'],
-          [<code key="r">get_relations(name, kind?)</code>, 'What a brick depends on, and what depends on it.'],
+          [<code key="1">scan_ai_usage</code>, 'Audit a project: leaked or browser-exposed keys, unauthenticated or unlimited AI endpoints, uncapped generations, missing caching, legacy or unapproved models.'],
+          [<code key="2">analyze_ai_spend</code>, 'Read a provider usage export (CSV, JSON, JSONL): total and projected spend by model, key, feature and day, budget check and spend findings.'],
+          [<code key="3">list_ai_rules · explain_ai_rule</code>, 'Every check, and why one matters and how to fix it.'],
         ]}
       />
-      <h3 id="levels">Detail levels for get_piece</h3>
-      <Table
-        head={['Level', 'Contains', 'Use it to']}
-        rows={[
-          [<code key="c">card</code>, 'Name, version, one-line description, tags', 'Decide whether it is relevant'],
-          [<code key="su">surface</code>, 'Exported types and functions, required env vars, ports', 'Write code that calls it'],
-          [<code key="sm">summary</code>, 'What it does and how, in prose', 'Explain it or judge fit'],
-          [<code key="so">source</code>, 'The files', 'Read or adapt the implementation'],
-        ]}
-      />
+      <p>It only reads. Fixes go through <code>brico fix</code> or <code>fix_project</code>.</p>
+
+      <h2 id="console">Console MCP (hosted)</h2>
       <p>
-        An assistant normally starts with <code>plan_reuse</code> or <code>search_pieces</code>, reads cards and
-        surfaces, and asks for source only when it needs it. That keeps answers small.
+        One URL, two levels. Without a token it offers <code>check_site</code>, the same check as the{' '}
+        <a href="/check">free site checker</a>, to anyone. With your Console token it adds your projects.
       </p>
+      <Code title="Claude Code">{`# anyone: check_site
+claude mcp add --transport http bricowerx https://bricowerx.com/api/mcp
 
-      <h2 id="example">An example exchange</h2>
-      <Code title="trace" lang="text">{`DEV    → "add jwt auth to the billing service"
-TOOL   → plan_reuse("jwt auth, nest")                 · 38 tokens
-VAULT  → auth@0.2.0 · card + surface                  · 244 tokens
-TOOL   → "reuse auth@0.2.0; new: billing webhooks"`}</Code>
-
-      <h2 id="setup">Planned setup</h2>
-      <p>The server will run locally over stdio against the same Vault the CLI uses:</p>
-      <Code title="MCP client config (planned)" lang="json">{`{
+# your Console: projects, findings, triage, scans
+claude mcp add --transport http bricowerx-console https://bricowerx.com/api/mcp \\
+  --header "Authorization: Bearer $CONSOLE_MCP_TOKEN"`}</Code>
+      <Code title="Cursor / VS Code" lang="json">{`{
   "mcpServers": {
-    "brico": {
-      "command": "brico",
-      "args": ["mcp"]
+    "bricowerx-console": {
+      "url": "https://bricowerx.com/api/mcp",
+      "headers": { "Authorization": "Bearer <CONSOLE_MCP_TOKEN>" }
     }
   }
 }`}</Code>
+      <Table
+        head={['Tool', 'Needs token', 'What it does']}
+        rows={[
+          [<code key="1">check_site</code>, 'No', 'SEO, AEO, security headers and TLS of any public URL, with a score per area and how to fix each finding.'],
+          [<code key="2">list_projects</code>, 'Yes', 'Every project with uptime, scores per area and AI spend. Start here.'],
+          [<code key="3">get_project</code>, 'Yes', 'One project: scores, monitoring checks, incidents, activity, spend.'],
+          [<code key="4">list_findings</code>, 'Yes', 'Open findings in an area, most severe first, with file:line, fix and key.'],
+          [<code key="5">triage_finding</code>, 'Yes', 'Acknowledge, accept as a risk, mark a false positive (with a note), or reopen.'],
+          [<code key="6">run_scan</code>, 'Yes', 'Start the project’s scan workflow on GitHub Actions.'],
+          [<code key="7">list_services · add_project</code>, 'Yes', 'Every uptime/TLS check; add a project before its first report.'],
+        ]}
+      />
       <p>
-        Add <code>&quot;--vault&quot;, &quot;/path/to/team-vault&quot;</code> to <code>args</code> to point it at a different
-        Vault.
+        The token is <code>CONSOLE_MCP_TOKEN</code>, set on the deployment (see <DocLink to="console">Console</DocLink>). Without a token,{' '}
+        <code>check_site</code> has the same hourly limit as the web page.
       </p>
 
-      <h2 id="offline">Offline by design</h2>
-      <p>
-        The search index will live next to the Vault and rebuild from it, so the git directory stays the source of
-        truth. Generating embeddings is the only step that touches a network, and it can always be skipped. Keyword
-        search keeps working without it.
-      </p>
-
-      <h2 id="today">What to use today</h2>
-      <p>Until the server ships, an assistant that can run shell commands gets most of the way with the CLI:</p>
-      <Code>{`brico search jwt          # find candidates
-brico list                # everything in the Vault`}</Code>
-      <p>
-        You can also put a short note in your assistant&rsquo;s project instructions, such as{' '}
-        <em>&ldquo;before building a new module, run brico search for it&rdquo;</em>. Follow progress on{' '}
-        <DocLink to="status">Status and roadmap</DocLink>.
-      </p>
+      <h2 id="together">Using them together</h2>
+      <Code title="a typical session" lang="text">{`You    → "What needs attention across our sites?"
+Agent  → list_projects            (Console)  ScienceWerx: SEO 69, 1 high
+Agent  → list_findings seo        (Console)  SEO001 No robots.txt …
+You    → "Fix it in this repo."
+Agent  → fix_project              (brico)    robots.ts + sitemap.ts, tests pass
+Agent  → asks you to apply → done; the next CI scan updates the Console`}</Code>
     </DocPage>
   );
 }

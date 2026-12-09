@@ -1240,3 +1240,44 @@ h1, h2, h3, h4 { text-align: center; }
   .joy-check { opacity: 1; }
   .joy-check svg polyline { stroke-dashoffset: 0; animation: none; }
 }
+
+/* ========== GUARD ========== */
+.guard { background: var(--card); }
+.guard-check { display: flex; gap: 10px; flex-wrap: wrap; max-width: 560px; margin: 28px auto 0; }
+.guard-check input {
+  flex: 1 1 240px; font: 400 17px var(--ff-body); color: var(--ink); background: var(--page);
+  border: 1px solid var(--hairline); border-radius: 999px; padding: 12px 18px; min-width: 0;
+}
+.guard-check input:focus { outline: 2px solid var(--terracotta); outline-offset: 0; border-color: transparent; }
+.ck-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.guard-grid { display: grid; gap: 20px; grid-template-columns: 1fr; margin-top: 56px; }
+@media (min-width: 720px) { .guard-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1024px) { .guard-grid { grid-template-columns: repeat(3, 1fr); } }
+.guard-card h3 { font-size: 1.25rem; margin-top: 14px; }
+.guard-card p { margin-top: 8px; font-size: 16px; }
+.guard-card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.guard-card-top code { color: var(--body); background: var(--inset); padding: 2px 8px; border-radius: 6px; }
+.guard-tag { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--ink); text-transform: uppercase; letter-spacing: 0.04em; }
+.guard-tag::before { content: ""; width: 10px; height: 10px; border-radius: 3px; background: var(--gc); }
+.guard-how-title { text-align: center; margin-top: 72px; }
+.guard-steps { display: grid; gap: 20px; grid-template-columns: 1fr; margin-top: 28px; }
+@media (min-width: 960px) { .guard-steps { grid-template-columns: repeat(3, 1fr); } }
+.guard-step { position: relative; display: flex; flex-direction: column; gap: 10px; }
+.guard-step p { font-size: 16px; }
+.guard-step .term { margin-top: auto; }
+.guard-num { width: 32px; height: 32px; border-radius: 50%; background: var(--wash-terracotta); color: var(--terracotta-d); font: 600 15px/32px var(--ff-head); text-align: center; }
+.guard-mcp { display: grid; gap: 24px; grid-template-columns: 1fr; margin-top: 56px; padding: 28px; border-radius: 20px; background: var(--espresso); color: var(--on-dark-2); }
+.guard-mcp h3 { color: var(--on-dark); }
+.guard-mcp p { color: var(--on-dark-3); margin-top: 8px; }
+.guard-mcp .section-eyebrow { color: var(--code-accent); margin-bottom: 8px; }
+.guard-mcp ul { list-style: none; display: grid; gap: 14px; }
+.guard-mcp li { display: grid; gap: 4px; }
+.guard-mcp code { color: var(--code-accent); font-size: 14px; }
+.guard-mcp li span { font-size: 15px; color: var(--on-dark-3); }
+.guard-mcp b { color: var(--on-dark); font-weight: 500; }
+@media (min-width: 900px) { .guard-mcp { grid-template-columns: 1fr 1.4fr; padding: 36px 40px; } }
+
+/* Guard cards, steps and the MCP strip read left-aligned, like their label rows. */
+.guard-card, .guard-card h3, .guard-card p,
+.guard-step, .guard-step h3, .guard-step p,
+.guard-mcp, .guard-mcp h2, .guard-mcp h3, .guard-mcp p { text-align: left; }

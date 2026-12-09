@@ -11,6 +11,7 @@ import Piece from '@/components/Piece';
 import ForAI from '@/components/ForAI';
 import Inside from '@/components/Inside';
 import Roadmap from '@/components/Roadmap';
+import Guard from '@/components/Guard';
 import Faq from '@/components/Faq';
 
 import Waitlist from '@/components/Waitlist';
@@ -30,6 +31,7 @@ export default function Page() {
         <HowItWorks />
         <Piece />
         <ForAI />
+        <Guard />
         <Inside />
         <Roadmap />
         <Faq />
