@@ -3,12 +3,14 @@
 import { useEffect, useState } from 'react';
 import { Badge, Code, Sev, StatusIcon, ago } from '@/components/console/ui';
 import { grade } from '@/lib/console/score';
+import { A11Y_LIMITS } from '@/lib/check/limits';
 import type { SiteReport, Area } from '@/lib/check/site';
 
 const AREAS: { id: Area; label: string; about: string }[] = [
   { id: 'seo', label: 'SEO', about: 'Can search engines find, read and rank it?' },
   { id: 'aeo', label: 'AEO', about: 'Can AI assistants and answer engines use it?' },
   { id: 'security', label: 'Security', about: 'HTTPS, security headers and cookies.' },
+  { id: 'accessibility', label: 'Accessibility', about: 'WCAG 2.2: alt text, labels, names, zoom, ARIA.' },
   { id: 'observability', label: 'Uptime & TLS', about: 'Response time, redirects, certificate expiry.' },
 ];
 
@@ -49,7 +51,9 @@ export default function SiteCheck({ initial }: { initial?: string }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const total = report ? AREAS.reduce((n, a) => n + report.areas[a.id].findings.filter((f) => f.severity !== 'info').length, 0) : 0;
+  // A result cached before an area existed simply doesn't show it.
+  const areas = report ? AREAS.filter((a) => report.areas[a.id]) : [];
+  const total = report ? areas.reduce((n, a) => n + report.areas[a.id].findings.filter((f) => f.severity !== 'info').length, 0) : 0;
 
   return (
     <div>
@@ -66,11 +70,11 @@ export default function SiteCheck({ initial }: { initial?: string }) {
           {busy ? 'Checking…' : 'Check site'}
         </button>
       </form>
-      <p className="cx-muted ck-note">Free, no sign-up. We fetch the public page, robots.txt, sitemap and llms.txt, and read headers and the certificate. Nothing is stored except the result for 10 minutes.</p>
+      <p className="cx-muted ck-note">Free, no sign-up. We fetch the public page, robots.txt, sitemap and llms.txt, read headers and the certificate, and check the HTML against WCAG 2.2. Nothing is stored except the result for 10 minutes.</p>
 
       {busy && (
         <div className="cx-card" style={{ marginTop: 24 }} aria-live="polite">
-          <p className="cx-muted">Fetching the page, robots.txt, sitemap, llms.txt and the certificate… this takes a few seconds.</p>
+          <p className="cx-muted">Fetching the page, robots.txt, sitemap, llms.txt and the certificate, and checking accessibility… this takes a few seconds.</p>
         </div>
       )}
       {err && (
@@ -93,8 +97,8 @@ export default function SiteCheck({ initial }: { initial?: string }) {
             <Badge grade={total === 0 ? 'good' : 'warning'} label={total === 0 ? 'Nothing to fix' : `${total} thing${total === 1 ? '' : 's'} to fix`} />
           </div>
 
-          <div className="cx-grid cx-grid-4" style={{ marginTop: 16 }}>
-            {AREAS.map((a) => {
+          <div className="cx-grid cx-grid-5" style={{ marginTop: 16 }}>
+            {areas.map((a) => {
               const r = report.areas[a.id];
               return (
                 <a key={a.id} href={`#ck-${a.id}`} className="cx-card cx-kpi" style={{ color: 'inherit', textDecoration: 'none' }}>
@@ -112,9 +116,9 @@ export default function SiteCheck({ initial }: { initial?: string }) {
             })}
           </div>
 
-          {AREAS.map((a) => {
+          {areas.map((a) => {
             const r = report.areas[a.id];
-            const passed = report.passed[a.id];
+            const passed = report.passed[a.id] ?? [];
             return (
               <section key={a.id} id={`ck-${a.id}`} className="cx-sec">
                 <h3 style={{ fontSize: 18, marginBottom: 10 }}>{a.label}</h3>
@@ -133,6 +137,7 @@ export default function SiteCheck({ initial }: { initial?: string }) {
                         <dl>
                           {f.why && (<><dt>Why it matters</dt><dd>{f.why}</dd></>)}
                           {f.fix && (<><dt>How to fix</dt><dd>{f.fix}</dd></>)}
+                          {f.snippet && (<><dt>Where</dt><dd><pre className="ck-snippet">{f.snippet}</pre></dd></>)}
                         </dl>
                       </div>
                     </details>
@@ -144,6 +149,11 @@ export default function SiteCheck({ initial }: { initial?: string }) {
                   ))}
                   {r.findings.length === 0 && passed.length === 0 && <p className="cx-muted" style={{ padding: 16 }}>Nothing to report.</p>}
                 </div>
+                {a.id === 'accessibility' && (
+                  <p className="cx-muted" style={{ marginTop: 8 }}>
+                    {A11Y_LIMITS} <a href="/accessibility#contrast">Contrast checker</a> · <a href="/accessibility#statement">Accessibility statement</a>
+                  </p>
+                )}
               </section>
             );
           })}

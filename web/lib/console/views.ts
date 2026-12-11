@@ -19,7 +19,10 @@ import {
   snapshots,
   uptime,
 } from './store';
-import { isOwner } from './tenant';
+import { runCheck } from '@/lib/check/run';
+import { normalize } from './normalize';
+import { ingest } from './store';
+import { isOwner, tenantId } from './tenant';
 import { SLOTS, TRIAGE_STATES, type TriageState } from './types';
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -188,6 +191,21 @@ export async function runScan(slug: string, by?: string) {
   }
   await addEvent({ project: slug, level: 'info', text: `Scan started on ${p.repo}@${ref} (${workflow})${by ? ` by ${by}` : ''}` });
   return { actionsUrl: `https://github.com/${p.repo}/actions/workflows/${workflow}`, repo: p.repo, ref, workflow };
+}
+
+/**
+ * Runs the WCAG check on the project's address and files the result as its
+ * accessibility snapshot. Workspaces share the public checker's hourly limit
+ * per workspace; the owner is not limited.
+ */
+export async function checkAccessibilityNow(slug: string) {
+  const p = await getProject(slug);
+  if (!p) throw new ActionError('No such project.', 404);
+  if (!p.url) throw new ActionError('Set this project’s address first (Settings → Production URL).');
+  const { report } = await runCheck(p.url, isOwner() ? null : `ws-${tenantId()}`);
+  await ingest(normalize(report), slug);
+  const a = report.areas.accessibility;
+  return { url: report.finalUrl, score: a.score, counts: a.counts, findings: a.findings.length, passed: report.passed.accessibility ?? [] };
 }
 
 export { listProjects, listChecks };

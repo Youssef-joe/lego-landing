@@ -55,6 +55,8 @@
 .cx-card-flush { padding: 0; overflow: hidden; }
 .cx-grid { display: grid; gap: 16px; grid-template-columns: 1fr; }
 @media (min-width: 640px) { .cx-grid-4 { grid-template-columns: repeat(2, 1fr); } .cx-grid-2 { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 640px) { .cx-grid-5 { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1024px) { .cx-grid-5 { grid-template-columns: repeat(5, 1fr); } }
 @media (min-width: 1024px) { .cx-grid-4 { grid-template-columns: repeat(4, 1fr); } .cx-grid-3 { grid-template-columns: repeat(3, 1fr); } .cx-grid-21 { grid-template-columns: 2fr 1fr; } }
 
 .cx-btn, .cx-btn-ghost {

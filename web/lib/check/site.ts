@@ -3,13 +3,16 @@
  * with a handful of GET requests. SEO and AEO rules reuse brico's rule ids
  * (SEO001…) so a finding here means the same thing as in `brico seo`, which
  * checks the source and can fix most of them. Security covers response
- * headers and cookies; WEB rule ids are the checker's own.
+ * headers and cookies; WEB rule ids are the checker's own. Accessibility
+ * (A11Y rule ids, WCAG 2.2) is in ./a11y.
  */
 import { counts, score } from '@/lib/console/score';
 import type { Finding, Severity } from '@/lib/console/types';
+import { checkAccessibility } from './a11y';
 import { certInfo, FetchError, parseTarget, safeFetch, type Fetched } from './fetch';
 
-export type Area = 'seo' | 'aeo' | 'security' | 'observability';
+export type Area = 'seo' | 'aeo' | 'security' | 'observability' | 'accessibility';
+export const AREAS: Area[] = ['seo', 'aeo', 'security', 'observability', 'accessibility'];
 
 export type SiteReport = {
   input: string;
@@ -79,8 +82,8 @@ const looksText = (f: Fetched | null) =>
 
 export async function checkSite(input: string): Promise<SiteReport> {
   const target = parseTarget(input);
-  const findings: Record<Area, Finding[]> = { seo: [], aeo: [], security: [], observability: [] };
-  const passed: Record<Area, string[]> = { seo: [], aeo: [], security: [], observability: [] };
+  const findings: Record<Area, Finding[]> = { seo: [], aeo: [], security: [], observability: [], accessibility: [] };
+  const passed: Record<Area, string[]> = { seo: [], aeo: [], security: [], observability: [], accessibility: [] };
   const add: Add = (area, rule, severity, title, why, fix, message) => {
     findings[area].push({
       key: `site|${rule}|${area}`,
@@ -213,8 +216,13 @@ export async function checkSite(input: string): Promise<SiteReport> {
     if (blocked.length) add('aeo', 'SEO011', 'info', 'Some AI agents are blocked', 'Blocked agents won’t cite or answer from this site. That may be what you want.', 'Keep it if it’s deliberate; otherwise allow them.', blocked.join(', '));
   }
 
+  // ---------------- accessibility ----------------
+  const a11y = checkAccessibility(html);
+  findings.accessibility.push(...a11y.findings);
+  passed.accessibility.push(...a11y.passed);
+
   const areas = {} as SiteReport['areas'];
-  for (const a of ['seo', 'aeo', 'security', 'observability'] as Area[]) {
+  for (const a of AREAS) {
     const c = counts(findings[a]);
     areas[a] = { score: score(c), counts: c, findings: findings[a] };
   }

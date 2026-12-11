@@ -3,8 +3,8 @@
 export const SEVERITIES = ['critical', 'high', 'medium', 'low', 'info'] as const;
 export type Severity = (typeof SEVERITIES)[number];
 
-/** The five things the console watches for every project. */
-export const PILLARS = ['observability', 'security', 'seo', 'aeo', 'ai'] as const;
+/** The six things the console watches for every project. */
+export const PILLARS = ['observability', 'security', 'seo', 'aeo', 'accessibility', 'ai'] as const;
 export type Pillar = (typeof PILLARS)[number];
 
 export const PILLAR_LABEL: Record<Pillar, string> = {
@@ -12,6 +12,7 @@ export const PILLAR_LABEL: Record<Pillar, string> = {
   security: 'Security',
   seo: 'SEO',
   aeo: 'AEO',
+  accessibility: 'Accessibility',
   ai: 'AI usage',
 };
 
@@ -19,7 +20,7 @@ export const PILLAR_LABEL: Record<Pillar, string> = {
  * Where a snapshot is filed. AI usage has two independent reports (the code
  * scan and the spend logs), so it is stored as two slots and shown as one.
  */
-export const SLOTS = ['security', 'seo', 'aeo', 'ai-code', 'ai-usage'] as const;
+export const SLOTS = ['security', 'seo', 'aeo', 'accessibility', 'ai-code', 'ai-usage'] as const;
 export type Slot = (typeof SLOTS)[number];
 
 export type Finding = {

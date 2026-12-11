@@ -149,7 +149,7 @@ export default function Guard() {
             </li>
             <li>
               <code>www.bricowerx.com/api/mcp</code>
-              <span><b>check_site</b> for anyone; with your workspace key, your projects, findings and triage.</span>
+              <span><b>check_site</b>, <b>check_accessibility</b> and <b>check_contrast</b> for anyone; with your workspace key, your projects, findings and triage.</span>
             </li>
           </ul>
         </div>

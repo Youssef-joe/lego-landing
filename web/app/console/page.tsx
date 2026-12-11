@@ -11,7 +11,7 @@ import type { ConsoleEvent, MonitorAlert, MonitorCheck, Project, Severity } from
 type PillarSum = { counts: Record<Severity, number>; score: number; scannedAt: string; open: number; total: number } | null;
 type Row = {
   project: Project;
-  pillars: { security: PillarSum; seo: PillarSum; aeo: PillarSum; ai: PillarSum };
+  pillars: { security: PillarSum; seo: PillarSum; aeo: PillarSum; accessibility?: PillarSum; ai: PillarSum };
   observability: { checks: number; down: number; degraded: number; uptime24h: number | null } | null;
   spend: { totalUsd: number; projectedMonthlyUsd: number | null; budgetUsd: number | null; period: { days: number } | null } | null;
 };
@@ -179,6 +179,7 @@ export default function ConsoleOverview() {
                   <th>Security</th>
                   <th>SEO</th>
                   <th>AEO</th>
+                  <th>Accessibility</th>
                   <th>AI usage</th>
                   <th className="cx-num">AI spend</th>
                 </tr>
@@ -208,6 +209,7 @@ export default function ConsoleOverview() {
                       <td><PillarCell p={r.pillars.security} /></td>
                       <td><PillarCell p={r.pillars.seo} /></td>
                       <td><PillarCell p={r.pillars.aeo} /></td>
+                      <td><PillarCell p={r.pillars.accessibility ?? null} /></td>
                       <td><PillarCell p={r.pillars.ai} /></td>
                       <td className="cx-num">
                         {r.spend ? usd(r.spend.totalUsd) : <span className="cx-muted">—</span>}
