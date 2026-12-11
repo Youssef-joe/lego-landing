@@ -29,6 +29,7 @@ export default function Footer() {
                 <li><a href="/docs/mcp">MCP reference</a></li>
                 <li><a href="/check">Free site check</a></li>
                 <li><a href="/accessibility">Accessibility tools</a></li>
+                <li><a href="/privacy">Privacy (Scanner extension)</a></li>
               </ul>
             </div>
             <div className="footer-col">
