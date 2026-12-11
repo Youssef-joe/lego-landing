@@ -274,6 +274,7 @@ export function pillarSummary(snaps: Partial<Record<Slot, Snapshot>>, triage: Re
     security: sum(['security']),
     seo: sum(['seo']),
     aeo: sum(['aeo']),
+    accessibility: sum(['accessibility']),
     ai: sum(['ai-code', 'ai-usage']),
   };
 }

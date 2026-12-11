@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import * as db from '@/lib/console/kv';
 import { FetchError, parseTarget } from './fetch';
-import { checkSite, type SiteReport } from './site';
+import { AREAS, checkSite, type SiteReport } from './site';
 
 export const PER_IP_PER_HOUR = 12;
 const GLOBAL_PER_HOUR = 600;
@@ -50,7 +50,8 @@ export async function runCheck(input: string, who: string | null): Promise<{ rep
   const target = parseTarget(input); // reject bad input before spending quota
   const cacheKey = `check:cache:${hash(target.toString())}`;
   const cached = await withTimeout(db.getex<SiteReport>(cacheKey)).catch(() => null);
-  if (cached) return { report: cached, cached: true };
+  // A result cached before an area was added is treated as stale.
+  if (cached && AREAS.every((a) => cached.areas?.[a])) return { report: cached, cached: true };
 
   const hour = new Date().toISOString().slice(0, 13);
   if (who) {

@@ -6,6 +6,9 @@
  *  - brico guard / secure / seo `--json`           tool "brico"
  *  - Oversight code scan and usage-logs export      tool "oversight" / "ai-usage-auditor"
  *  - ScienceWerx monitoring run report              { version: 1, runId, checks: [...] }
+ *  - BricoWerx site check (/api/check)              { finalUrl, areas: { accessibility, ... } }
+ *    Only its accessibility area is kept: SEO, AEO and security come from
+ *    the source scans, which see more than the live page.
  */
 import {
   SEVERITIES,
@@ -260,6 +263,35 @@ function fromMonitor(r: Obj, now: string): Normalized {
   return { kind: 'monitor', runId: str(r.runId, 80) ?? generatedAt, runUrl, generatedAt, checks, alerts };
 }
 
+function fromSiteCheck(r: Obj, now: string): Normalized {
+  const areas = r.areas as Obj;
+  const a11y = isObj(areas.accessibility) ? areas.accessibility : null;
+  if (!a11y) throw new ReportError('This site check has no accessibility results. Run the check again: it was made before accessibility was added.');
+  const url = str(r.finalUrl, 500)!;
+  let host = url;
+  let path = '/';
+  try {
+    const u = new URL(url);
+    host = u.host;
+    path = u.pathname || '/';
+  } catch {
+    /* keep the raw string */
+  }
+  // One finding per rule per page. The elements (snippet) change with every
+  // markup tweak, so they stay out of the key and triage survives redesigns.
+  const fs = findings(a11y.findings, 'a11y').map((f) => ({ ...f, file: path, key: ['a11y', f.rule, path].join('|') }));
+  const snap: Snapshot = {
+    slot: 'accessibility',
+    tool: 'bricowerx site check',
+    toolVersion: '1',
+    scannedAt: isoOr(r.checkedAt, now),
+    receivedAt: now,
+    findings: fs,
+    notes: [`Checked ${url}`],
+  };
+  return { kind: 'scan', name: host, snapshots: [snap], skipped: [] };
+}
+
 /** Reads any report the console accepts. Throws ReportError with a message fit to show the sender. */
 export function normalize(body: unknown, now = new Date().toISOString()): Normalized {
   if (!isObj(body)) throw new ReportError('Expected a JSON object.');
@@ -270,8 +302,9 @@ export function normalize(body: unknown, now = new Date().toISOString()): Normal
   const tool = str(body.tool, 40);
   if (tool === 'brico') return fromBrico(body, now);
   if (tool === 'oversight' || tool === 'ai-usage-auditor' || tool === 'aiaudit') return fromOversight(body, now);
+  if (typeof body.finalUrl === 'string' && isObj(body.areas)) return fromSiteCheck(body, now);
   throw new ReportError(
-    'Not a report the console reads. Send `brico guard --json`, `brico secure --json`, `brico seo --json`, an Oversight JSON export, or a monitoring run report.',
+    'Not a report the console reads. Send `brico guard --json`, `brico secure --json`, `brico seo --json`, an Oversight JSON export, a monitoring run report, or a site check from /api/check.',
   );
 }
 

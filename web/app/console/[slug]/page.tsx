@@ -7,6 +7,7 @@ import { useEffect, useState } from 'react';
 import Findings from '@/components/console/Findings';
 import { BarChart, HBars, LineChart, StatusStrip, shortDate, shortTime } from '@/components/console/charts';
 import { Badge, Code, StatusIcon, ago, checkGrade, compact, isStale, pct, send, useApi, useToast, usd } from '@/components/console/ui';
+import { A11Y_LIMITS } from '@/lib/check/limits';
 import { grade, type Grade } from '@/lib/console/score';
 import {
   PILLAR_LABEL,
@@ -29,7 +30,7 @@ type Detail = {
   snapshots: Partial<Record<Slot, Snapshot>>;
   triage: Record<string, Triage>;
   history: Record<Slot, HistoryPoint[]>;
-  pillars: { security: PillarSum; seo: PillarSum; aeo: PillarSum; ai: PillarSum };
+  pillars: { security: PillarSum; seo: PillarSum; aeo: PillarSum; accessibility: PillarSum; ai: PillarSum };
   checks: (MonitorCheck & { uptime24h: number | null; uptime7d: number | null; points: MonitorPoint[] })[];
   alerts: MonitorAlert[];
   events: ConsoleEvent[];
@@ -37,20 +38,22 @@ type Detail = {
 };
 
 type Tab = 'overview' | Pillar | 'settings';
-const TABS: Tab[] = ['overview', 'observability', 'security', 'seo', 'aeo', 'ai', 'settings'];
+const TABS: Tab[] = ['overview', 'observability', 'security', 'seo', 'aeo', 'accessibility', 'ai', 'settings'];
 const TAB_LABEL: Record<Tab, string> = { overview: 'Overview', ...PILLAR_LABEL, settings: 'Settings' };
 
-const ABOUT: Record<'security' | 'seo' | 'aeo' | 'ai', string> = {
+const ABOUT: Record<'security' | 'seo' | 'aeo' | 'accessibility' | 'ai', string> = {
   security: 'Secrets, injection, weak crypto, risky config, supply-chain and suspicious code, from brico secure.',
   seo: 'Can search engines find, read and rank the site: robots, sitemap, metadata, titles, alt text, hreflang.',
   aeo: 'Can answer engines and AI agents use the site: llms.txt, structured data, and what robots.txt lets AI crawlers do.',
+  accessibility: 'Can everyone use the live site, including people on screen readers, keyboards, zoom or voice control: WCAG 2.2 checks on the project’s address.',
   ai: 'How the code calls AI models and what it spends, from Oversight: cost, policy, security and compliance.',
 };
 
-const EMPTY: Record<'security' | 'seo' | 'aeo' | 'ai', string> = {
+const EMPTY: Record<'security' | 'seo' | 'aeo' | 'accessibility' | 'ai', string> = {
   security: 'The last security scan found no problems.',
   seo: 'The last scan found no SEO problems.',
   aeo: 'llms.txt, structured data and AI-crawler rules are all in place.',
+  accessibility: 'The automated WCAG checks found nothing to fix.',
   ai: 'Oversight found no AI-usage problems.',
 };
 
@@ -107,7 +110,7 @@ export default function ProjectPage() {
 
   const tabGrade = (t: Tab): Grade | null => {
     if (t === 'observability') return obsGrade(data.checks);
-    if (t === 'security' || t === 'seo' || t === 'aeo' || t === 'ai') return grade(pillars[t]?.counts ?? null);
+    if (t === 'security' || t === 'seo' || t === 'aeo' || t === 'accessibility' || t === 'ai') return grade(pillars[t]?.counts ?? null);
     return null;
   };
 
@@ -164,6 +167,7 @@ export default function ProjectPage() {
             toast={toast.show}
           />
         )}
+        {tab === 'accessibility' && <A11yTab d={data} onChange={reload} toast={toast.show} pick={pick} />}
         {tab === 'ai' && <AiTab d={data} findings={aiFindings} onChange={reload} toast={toast.show} />}
         {tab === 'settings' && (
           <SettingsTab
@@ -186,6 +190,7 @@ function OverviewTab({ d, pick }: { d: Detail; pick: (t: Tab) => void }) {
     { t: 'security', sum: d.pillars.security },
     { t: 'seo', sum: d.pillars.seo },
     { t: 'aeo', sum: d.pillars.aeo },
+    { t: 'accessibility', sum: d.pillars.accessibility },
     { t: 'ai', sum: d.pillars.ai },
   ];
   const og = obsGrade(d.checks);
@@ -393,6 +398,75 @@ function ScanTab({
         </ul>
       )}
       <Findings slug={d.project.slug} findings={findings} triage={d.triage} onChange={onChange} toast={toast} empty={EMPTY[pillar]} />
+    </div>
+  );
+}
+
+// ---------------- accessibility ----------------
+
+function A11yTab({ d, onChange, toast, pick }: { d: Detail; onChange: () => void; toast: (m: string) => void; pick: (t: Tab) => void }) {
+  const [busy, setBusy] = useState(false);
+  const snap = d.snapshots.accessibility;
+  const hist = d.history.accessibility ?? [];
+  const url = d.project.url;
+  const check = async () => {
+    setBusy(true);
+    try {
+      const r = await send(`/api/console/projects/${d.project.slug}/check`, 'POST');
+      toast(`Checked ${new URL(r.url).host}: ${r.score}/100, ${r.findings} finding${r.findings === 1 ? '' : 's'}.`);
+      onChange();
+    } catch (e) {
+      toast((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  };
+  const button = (
+    <button type="button" className="cx-btn" onClick={check} disabled={busy || !url} title={url ? `Run the WCAG 2.2 check on ${url}` : 'Set the production URL in Settings first'}>
+      {busy ? 'Checking…' : 'Check now'}
+    </button>
+  );
+  const ciCmd = `curl -fsS -X POST https://www.bricowerx.com/api/check -H "content-type: application/json" \\\n  -d '{"url":"${url ?? 'https://your-site.com'}"}' | jq .report > a11y.json\ncurl -fsS -X POST "$CONSOLE_URL/api/console/ingest?project=${d.project.slug}" \\\n  -H "Authorization: Bearer $CONSOLE_INGEST_TOKEN" -H "content-type: application/json" --data-binary @a11y.json`;
+  if (!snap) {
+    return (
+      <div className="cx-card cx-empty">
+        <h3>Not checked yet</h3>
+        <p className="cx-muted" style={{ margin: '0 auto 14px', maxWidth: 560 }}>
+          {url ? `Check ${url.replace(/^https?:\/\//, '')} against WCAG 2.2: alt text, form labels, button and link names, zoom, ARIA, landmarks.` : 'Add the project’s production URL in Settings, then check it here.'}
+        </p>
+        <div className="cx-row" style={{ justifyContent: 'center' }}>
+          {button}
+          {!url && <button type="button" className="cx-btn-ghost" onClick={() => pick('settings')}>Open Settings</button>}
+        </div>
+        <p className="cx-muted" style={{ marginTop: 18 }}>Or after each deploy, from CI:</p>
+        <div style={{ textAlign: 'left', maxWidth: 720, margin: '8px auto 0' }}><Code>{ciCmd}</Code></div>
+      </div>
+    );
+  }
+  return (
+    <div>
+      <div className="cx-spread" style={{ marginBottom: 16 }}>
+        <p className="cx-muted" style={{ maxWidth: 640 }}>{ABOUT.accessibility}</p>
+        <div className="cx-row">
+          <span className="cx-muted">checked {ago(snap.scannedAt)}</span>
+          {button}
+        </div>
+      </div>
+      {hist.length > 1 && (
+        <section className="cx-card" style={{ marginBottom: 16 }}>
+          <h3 style={{ marginBottom: 10 }}>Accessibility score by check</h3>
+          <LineChart label="Accessibility score by check" yMax={100} height={130} points={hist.map((h) => ({ x: h.at, y: h.score }))} />
+        </section>
+      )}
+      {snap.notes && snap.notes.length > 0 && (
+        <ul className="cx-muted" style={{ margin: '0 0 14px 18px' }}>
+          {snap.notes.map((n, i) => <li key={i}>{n}</li>)}
+        </ul>
+      )}
+      <Findings slug={d.project.slug} findings={snap.findings} triage={d.triage} onChange={onChange} toast={toast} empty={EMPTY.accessibility} />
+      <p className="cx-muted" style={{ marginTop: 12 }}>
+        {A11Y_LIMITS} <a href="/accessibility#contrast" target="_blank" rel="noreferrer">Contrast checker ↗</a> · <a href="/accessibility#statement" target="_blank" rel="noreferrer">Accessibility statement ↗</a>
+      </p>
     </div>
   );
 }

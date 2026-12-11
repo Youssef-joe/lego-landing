@@ -1,3 +1,5 @@
+import { contrast, parseColor, suggest, toHex } from '@/lib/a11y/contrast';
+import { A11Y_LIMITS } from '@/lib/check/limits';
 import { clientId, FetchError, LimitError, runCheck } from '@/lib/check/run';
 import type { SiteReport } from '@/lib/check/site';
 import { handleMcpPost, ToolError, type Tool } from '@/lib/mcp/server';
@@ -5,7 +7,7 @@ import { isOpen } from '@/lib/console/score';
 import { bearerAccess } from '@/lib/console/auth';
 import { addEvent, cleanProject, getProject, LimitReached, saveProject } from '@/lib/console/store';
 import { inTenant } from '@/lib/console/tenant';
-import { ActionError, listChecks, overview, projectDetail, runScan, triageFinding } from '@/lib/console/views';
+import { ActionError, checkAccessibilityNow, listChecks, overview, projectDetail, runScan, triageFinding } from '@/lib/console/views';
 import { SEVERITIES, type Finding, type Slot } from '@/lib/console/types';
 
 export const dynamic = 'force-dynamic';
@@ -48,6 +50,7 @@ const AREA_SLOTS: Record<string, Slot[]> = {
   security: ['security'],
   seo: ['seo'],
   aeo: ['aeo'],
+  accessibility: ['accessibility'],
   ai: ['ai-code', 'ai-usage'],
 };
 
@@ -72,7 +75,7 @@ const checkSiteTool: Tool<Ctx> = {
   name: 'check_site',
   title: 'Check a website',
   description:
-    'Check a public website from outside: SEO (robots.txt, sitemap, title, description, canonical, alt text…), AEO (llms.txt, JSON-LD structured data, AI crawler rules), security headers (HTTPS, HSTS, CSP, framing, cookies) and uptime/TLS (response time, certificate expiry). Returns a 0–100 score per area and every finding with how to fix it.',
+    'Check a public website from outside: SEO (robots.txt, sitemap, title, description, canonical, alt text…), AEO (llms.txt, JSON-LD structured data, AI crawler rules), accessibility (WCAG 2.2), security headers (HTTPS, HSTS, CSP, framing, cookies) and uptime/TLS (response time, certificate expiry). Returns a 0–100 score per area and every finding with how to fix it.',
   inputSchema: {
     type: 'object',
     properties: { url: { type: 'string', description: 'The site, e.g. example.com or https://example.com/page' } },
@@ -86,12 +89,81 @@ const checkSiteTool: Tool<Ctx> = {
     }),
 };
 
+function a11yText(r: SiteReport) {
+  const a = r.areas.accessibility;
+  const lines = [`${new URL(r.finalUrl).host} accessibility ${a.score}/100 (${n(a.counts)}).`];
+  for (const f of a.findings) {
+    lines.push(`\n[${f.severity}] ${f.rule} ${f.title}${f.message ? ` (${f.message})` : ''}`);
+    if (f.why) lines.push(`Why: ${f.why}`);
+    if (f.fix) lines.push(`Fix: ${f.fix}`);
+    if (f.snippet) lines.push(`Elements:\n${f.snippet}`);
+  }
+  const passed = r.passed.accessibility ?? [];
+  if (passed.length) lines.push(`\nPassed: ${passed.join('; ')}.`);
+  lines.push(`\n${A11Y_LIMITS} check_contrast tests colour pairs.`);
+  return lines.join('\n');
+}
+
+const checkAccessibilityTool: Tool<Ctx> = {
+  name: 'check_accessibility',
+  title: 'Check a page’s accessibility',
+  description:
+    'Check a public web page against WCAG 2.2 from its HTML: images without alt text, unlabeled form fields, buttons and links without names, missing lang or title, disabled zoom, invalid ARIA, focusable elements hidden from screen readers, positive tabindex, autoplaying sound, timed refresh, missing main landmark, duplicate ids. Each finding names the WCAG criterion, why it matters, how to fix it, and the offending elements, so you can find them in the source and fix them. Colour contrast and keyboard behaviour need a browser: use check_contrast for colours.',
+  inputSchema: {
+    type: 'object',
+    properties: { url: { type: 'string', description: 'The page, e.g. example.com or https://example.com/pricing' } },
+    required: ['url'],
+  },
+  annotations: { readOnlyHint: true, openWorldHint: true },
+  run: async (args, ctx) =>
+    wrap(async () => {
+      const { report } = await runCheck(String(args.url), ctx.console ? null : ctx.who);
+      return { text: a11yText(report), data: { url: report.finalUrl, checkedAt: report.checkedAt, ...report.areas.accessibility, passed: report.passed.accessibility ?? [] } };
+    }),
+};
+
+const checkContrastTool: Tool<Ctx> = {
+  name: 'check_contrast',
+  title: 'Check colour contrast',
+  description:
+    'WCAG 2.2 contrast ratio of a text (or icon) colour on a background colour, with pass/fail for AA and AAA (normal and large text) and non-text UI (3:1), and the closest colour that passes AA when it fails. Accepts hex (#333, #333333, #33333380), rgb()/rgba() and basic colour names; semi-transparent text is blended over the background.',
+  inputSchema: {
+    type: 'object',
+    properties: {
+      foreground: { type: 'string', description: 'Text or icon colour, e.g. #6b7280' },
+      background: { type: 'string', description: 'Background colour, e.g. #ffffff' },
+    },
+    required: ['foreground', 'background'],
+  },
+  annotations: { readOnlyHint: true },
+  run: async (args) => {
+    const fg = parseColor(String(args.foreground ?? ''));
+    const bg = parseColor(String(args.background ?? ''));
+    if (!fg || !bg) throw new ToolError(`Couldn’t read ${!fg ? `foreground "${args.foreground}"` : `background "${args.background}"`}. Use hex like #1a2b3c or rgb(26, 43, 60).`);
+    const solidBg = { ...bg, a: 1 };
+    const c = contrast(fg, solidBg);
+    const pf = (b: boolean) => (b ? 'pass' : 'FAIL');
+    const fixAA = c.aaNormal ? null : suggest(fg, solidBg, 4.5);
+    const fixLarge = c.aaLarge ? null : suggest(fg, solidBg, 3);
+    const lines = [
+      `${String(args.foreground)} on ${String(args.background)}: ${c.ratio.toFixed(2)}:1`,
+      `AA normal text (4.5:1): ${pf(c.aaNormal)} · AA large text (3:1): ${pf(c.aaLarge)} · UI components and icons (3:1): ${pf(c.uiComponents)}`,
+      `AAA normal (7:1): ${pf(c.aaaNormal)} · AAA large (4.5:1): ${pf(c.aaaLarge)}`,
+    ];
+    if (fixAA) lines.push(`Closest text colour that passes AA for normal text: ${toHex(fixAA)}`);
+    if (fixLarge) lines.push(`Closest that passes for large text and UI: ${toHex(fixLarge)}`);
+    return { text: lines.join('\n'), data: { ...c, suggestAA: fixAA && toHex(fixAA), suggestLarge: fixLarge && toHex(fixLarge) } };
+  },
+};
+
+const PUBLIC_TOOLS = [checkSiteTool, checkAccessibilityTool, checkContrastTool];
+
 const consoleTools: Tool<Ctx>[] = [
   {
     name: 'list_projects',
     title: 'List projects',
     description:
-      'Every project in the BricoWerx Console with its status in each area: observability (uptime, services down), security, SEO, AEO and AI usage (0–100 score and open findings), plus AI spend. Start here.',
+      'Every project in the BricoWerx Console with its status in each area: observability (uptime, services down), security, SEO, AEO, accessibility and AI usage (0–100 score and open findings), plus AI spend. Start here.',
     inputSchema: { type: 'object', properties: {} },
     annotations: { readOnlyHint: true },
     run: async () => {
@@ -104,6 +176,7 @@ const consoleTools: Tool<Ctx>[] = [
         security: r.pillars.security && { score: r.pillars.security.score, open: r.pillars.security.counts, scannedAt: r.pillars.security.scannedAt },
         seo: r.pillars.seo && { score: r.pillars.seo.score, open: r.pillars.seo.counts, scannedAt: r.pillars.seo.scannedAt },
         aeo: r.pillars.aeo && { score: r.pillars.aeo.score, open: r.pillars.aeo.counts, scannedAt: r.pillars.aeo.scannedAt },
+        accessibility: r.pillars.accessibility && { score: r.pillars.accessibility.score, open: r.pillars.accessibility.counts, scannedAt: r.pillars.accessibility.scannedAt },
         ai: r.pillars.ai && { score: r.pillars.ai.score, open: r.pillars.ai.counts, scannedAt: r.pillars.ai.scannedAt },
         spend: r.spend,
       }));
@@ -112,7 +185,7 @@ const consoleTools: Tool<Ctx>[] = [
             .map((r) => {
               const p = (label: string, v: { score: number; open: Record<string, number> } | null) => (v ? `${label} ${v.score} (${n(v.open)})` : `${label} not scanned`);
               const obs = r.observability ? `uptime ${r.observability.uptime24h == null ? '—' : (r.observability.uptime24h * 100).toFixed(2) + '%'}${r.observability.down ? `, ${r.observability.down} DOWN` : ''}` : 'no monitoring';
-              return `${r.name} [${r.slug}]: ${obs} · ${p('security', r.security)} · ${p('SEO', r.seo)} · ${p('AEO', r.aeo)} · ${p('AI', r.ai)}${r.spend ? ` · AI spend $${r.spend.totalUsd.toFixed(2)}` : ''}`;
+              return `${r.name} [${r.slug}]: ${obs} · ${p('security', r.security)} · ${p('SEO', r.seo)} · ${p('AEO', r.aeo)} · ${p('accessibility', r.accessibility)} · ${p('AI', r.ai)}${r.spend ? ` · AI spend $${r.spend.totalUsd.toFixed(2)}` : ''}`;
             })
             .join('\n')
         : 'No projects yet. Send a report to /api/console/ingest or call add_project.';
@@ -151,7 +224,7 @@ const consoleTools: Tool<Ctx>[] = [
       type: 'object',
       properties: {
         project: { type: 'string', description: 'Project slug' },
-        area: { type: 'string', enum: ['security', 'seo', 'aeo', 'ai'], description: 'Default security' },
+        area: { type: 'string', enum: ['security', 'seo', 'aeo', 'accessibility', 'ai'], description: 'Default security' },
         min_severity: { type: 'string', enum: [...SEVERITIES], description: 'Only this severity or worse. Default low' },
         include_triaged: { type: 'boolean', description: 'Also show accepted risks and false positives. Default false' },
         limit: { type: 'integer', description: 'Default 50, at most 200' },
@@ -232,6 +305,19 @@ const consoleTools: Tool<Ctx>[] = [
     },
   },
   {
+    name: 'check_project_accessibility',
+    title: 'Re-check a project’s accessibility',
+    description:
+      'Runs the WCAG 2.2 check on the project’s production URL now and saves it as the project’s accessibility result (with score history). Then use list_findings with area "accessibility" for the details.',
+    inputSchema: { type: 'object', properties: { project: { type: 'string', description: 'Project slug' } }, required: ['project'] },
+    annotations: { readOnlyHint: false, openWorldHint: true },
+    run: async (args) =>
+      wrap(async () => {
+        const r = await checkAccessibilityNow(String(args.project));
+        return { text: `${new URL(r.url).host}: accessibility ${r.score}/100 (${n(r.counts)}). ${r.findings} finding${r.findings === 1 ? '' : 's'} saved; list_findings area=accessibility shows them.`, data: r };
+      }),
+  },
+  {
     name: 'add_project',
     title: 'Add a project',
     description: 'Add a project to the console before its first report. Reports then go to /api/console/ingest?project=<slug>.',
@@ -265,19 +351,19 @@ const INFO_PUBLIC = {
   title: 'BricoWerx',
   version: VERSION,
   instructions:
-    'check_site checks any public website for SEO, AEO (AI-agent readiness), security headers and TLS. To check and fix a codebase, install the brico CLI (see https://www.bricowerx.com/download) and run its MCP server (brico mcp). With a BricoWerx Console workspace key this server also lists and triages your projects.',
+    'check_site checks any public website for SEO, AEO (AI-agent readiness), accessibility, security headers and TLS. check_accessibility gives the WCAG 2.2 details with the offending elements, and check_contrast tests colour pairs. To check and fix a codebase, install the brico CLI (see https://www.bricowerx.com/download) and run its MCP server (brico mcp). With a BricoWerx Console workspace key this server also lists and triages your projects.',
 };
 
 const INFO_CONSOLE = {
   ...INFO_PUBLIC,
   instructions:
-    'BricoWerx Console: the status of every project across observability (uptime, TLS), security, SEO, AEO and AI usage (Oversight). Start with list_projects, then get_project or list_findings. triage_finding records a decision with a note; run_scan starts a fresh scan on GitHub Actions. To fix findings in code, use the brico MCP tools (guard_project, fix_project) in the project checkout. check_site checks any public URL.',
+    'BricoWerx Console: the status of every project across observability (uptime, TLS), security, SEO, AEO, accessibility and AI usage (Oversight). Start with list_projects, then get_project or list_findings. triage_finding records a decision with a note; run_scan starts a fresh scan on GitHub Actions. To fix findings in code, use the brico MCP tools (guard_project, fix_project) in the project checkout. check_project_accessibility re-checks a project’s live site against WCAG 2.2. check_site, check_accessibility and check_contrast work on any public URL or colours.',
 };
 
 const INFO_WORKSPACE = {
   ...INFO_PUBLIC,
   instructions:
-    'BricoWerx Console workspace: the status of your projects across security, SEO, AEO, AI usage and uptime, as sent by brico guard in CI. Start with list_projects, then get_project or list_findings. triage_finding records a decision with a note. To fix findings in code, use the brico MCP tools (guard_project, fix_project) in the project checkout. check_site checks any public URL.',
+    'BricoWerx Console workspace: the status of your projects across security, SEO, AEO, accessibility, AI usage and uptime. Start with list_projects, then get_project or list_findings. triage_finding records a decision with a note. To fix findings in code, use the brico MCP tools (guard_project, fix_project) in the project checkout. check_project_accessibility re-checks a project’s live site against WCAG 2.2. check_site, check_accessibility and check_contrast work on any public URL or colours.',
 };
 
 export async function POST(req: Request) {
@@ -286,16 +372,16 @@ export async function POST(req: Request) {
   const access = await bearerAccess(req, 'CONSOLE_MCP_TOKEN');
   if (access === null) {
     return Response.json(
-      { jsonrpc: '2.0', id: null, error: { code: -32001, message: 'Invalid token. Leave it out for the public check_site tool, or use your workspace key from bricowerx.com/console.' } },
+      { jsonrpc: '2.0', id: null, error: { code: -32001, message: 'Invalid token. Leave it out for the public tools (check_site, check_accessibility, check_contrast), or use your workspace key from bricowerx.com/console.' } },
       { status: 401, headers: { 'www-authenticate': 'Bearer realm="bricowerx-console"' } },
     );
   }
-  if (access === 'none') return handleMcpPost(req, [checkSiteTool], INFO_PUBLIC, { console: false, who: clientId(req) });
+  if (access === 'none') return handleMcpPost(req, PUBLIC_TOOLS, INFO_PUBLIC, { console: false, who: clientId(req) });
   const ctx: Ctx = { console: true, who: clientId(req) };
   // Starting scans on GitHub uses the owner's token, so workspaces don't get run_scan.
   const tools = access.role === 'owner' ? consoleTools : consoleTools.filter((t) => t.name !== 'run_scan');
   const info = access.role === 'owner' ? INFO_CONSOLE : INFO_WORKSPACE;
-  return inTenant(access.tenant, () => handleMcpPost(req, [...tools, checkSiteTool], info, ctx));
+  return inTenant(access.tenant, () => handleMcpPost(req, [...tools, ...PUBLIC_TOOLS], info, ctx));
 }
 
 /** No server-initiated stream: every answer comes back on the POST. */

@@ -18,7 +18,7 @@ export default function Mcp() {
         rows={[
           [<code key="b">brico mcp</code>, 'On your machine (stdio)', 'Reusing features you built before, and checking and fixing the project you are in'],
           [<code key="o">oversight mcp</code>, 'On your machine (stdio)', 'Auditing how the code uses AI, and what it spends'],
-          [<code key="c">bricowerx.com/api/mcp</code>, 'Hosted (HTTP)', 'check_site for any website; with a token, your Console: projects, findings, triage, scans'],
+          [<code key="c">bricowerx.com/api/mcp</code>, 'Hosted (HTTP)', 'check_site, check_accessibility and check_contrast for anyone; with a token, your Console: projects, findings, triage, scans'],
         ]}
       />
 
@@ -65,10 +65,10 @@ claude mcp add brico -- brico mcp`}</Code>
 
       <h2 id="console">Console MCP (hosted)</h2>
       <p>
-        One URL, two levels. Without a token it offers <code>check_site</code>, the same check as the{' '}
-        <a href="/check">free site checker</a>, to anyone. With your <a href="/console">Console workspace key</a> it adds your projects.
+        One URL, two levels. Without a token it offers <code>check_site</code> (the same check as the{' '}
+        <a href="/check">free site checker</a>), <code>check_accessibility</code> and <code>check_contrast</code> to anyone. With your <a href="/console">Console workspace key</a> it adds your projects.
       </p>
-      <Code title="Claude Code">{`# anyone: check_site
+      <Code title="Claude Code">{`# anyone: check_site, check_accessibility, check_contrast
 claude mcp add --transport http bricowerx https://www.bricowerx.com/api/mcp
 
 # your Console workspace: projects, findings, triage
@@ -85,18 +85,21 @@ claude mcp add --transport http bricowerx-console https://www.bricowerx.com/api/
       <Table
         head={['Tool', 'Needs key', 'What it does']}
         rows={[
-          [<code key="1">check_site</code>, 'No', 'SEO, AEO, security headers and TLS of any public URL, with a score per area and how to fix each finding.'],
+          [<code key="1">check_site</code>, 'No', 'SEO, AEO, accessibility, security headers and TLS of any public URL, with a score per area and how to fix each finding.'],
+          [<code key="1a">check_accessibility</code>, 'No', 'WCAG 2.2 check of one page: each problem with its criterion, the fix and the offending elements.'],
+          [<code key="1c">check_contrast</code>, 'No', 'Contrast ratio of two colours, AA/AAA pass or fail, and the closest colour that passes.'],
           [<code key="2">list_projects</code>, 'Yes', 'Every project with uptime, scores per area and AI spend. Start here.'],
           [<code key="3">get_project</code>, 'Yes', 'One project: scores, monitoring checks, incidents, activity, spend.'],
           [<code key="4">list_findings</code>, 'Yes', 'Open findings in an area, most severe first, with file:line, fix and key.'],
           [<code key="5">triage_finding</code>, 'Yes', 'Acknowledge, accept as a risk, mark a false positive (with a note), or reopen.'],
+          [<code key="5a">check_project_accessibility</code>, 'Yes', 'Re-check a project’s live site against WCAG 2.2 and save it with the score history.'],
           [<code key="6">run_scan</code>, 'Owner', 'Start the project’s scan workflow on GitHub Actions (site owner only).'],
           [<code key="7">list_services · add_project</code>, 'Yes', 'Every uptime/TLS check; add a project before its first report.'],
         ]}
       />
       <p>
         The key is the one you got when you opened your workspace (see <DocLink to="console">Console</DocLink>). Without a key,{' '}
-        <code>check_site</code> has the same hourly limit as the web page.
+        the check tools share the web checker’s hourly limit.
       </p>
 
       <h2 id="together">Using them together</h2>
