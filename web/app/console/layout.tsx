@@ -3,7 +3,7 @@ import Shell from '@/components/console/Shell';
 import './console.css';
 
 export const metadata: Metadata = {
-  title: 'Console · BricoWerx',
+  title: 'Console',
   description: 'Security, SEO, AEO, AI usage and uptime for every project.',
   robots: { index: false, follow: false },
 };

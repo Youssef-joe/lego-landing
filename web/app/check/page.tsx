@@ -4,7 +4,8 @@ import '../console/console.css';
 import './check.css';
 
 export const metadata: Metadata = {
-  title: 'Free website check: SEO, AEO, accessibility, security and TLS · BricoWerx',
+  title: 'Free website check: SEO, AEO, accessibility, security and TLS',
+  alternates: { canonical: '/check' },
   description:
     'Check any website in seconds: search readiness, AI-agent readiness (llms.txt, structured data, AI crawler rules), WCAG 2.2 accessibility, security headers, HTTPS and certificate expiry. Free, no sign-up.',
 };

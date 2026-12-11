@@ -1,8 +1,15 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { BUILDER_URL, fetchVault } from '../../lib/builder';
 
 // The Vault list comes from the live Builder; refresh it every few minutes.
 export const revalidate = 300;
+
+export const metadata: Metadata = {
+  title: 'Builder: compose verified bricks into one Next.js app',
+  description: 'Describe the app, pick verified bricks from the Vault, and the Builder composes them into one Next.js project you can deploy.',
+  alternates: { canonical: '/builder' },
+};
 
 const STATUS = { ok: 'Verified', partial: 'Has stubs', legacy: 'Hand-made' } as const;
 
@@ -80,6 +87,7 @@ export default async function BuilderLanding() {
       </nav>
 
       {/* HERO */}
+      <main id="main">
       <header className="mx-auto grid max-w-6xl gap-10 px-6 pb-14 pt-14 lg:grid-cols-2 lg:items-center">
         <div className="anim-pop">
           <div className="mb-5 inline-block border-2 border-brico-ink bg-white px-3 py-1 font-mono text-[11px] font-black uppercase tracking-[0.2em] shadow-brutal-sm">
@@ -270,6 +278,7 @@ export default async function BuilderLanding() {
       </section>
 
       {/* FOOTER CTA */}
+      </main>
       <footer className="border-t-4 border-brico-ink bg-brico-yellow">
         <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-6 px-6 py-10 sm:flex-row sm:items-center">
           <div>

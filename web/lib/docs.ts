@@ -157,7 +157,8 @@ export function findDoc(slug: string) {
 export function docMetadata(slug: string) {
   const { page } = findDoc(slug);
   return {
-    title: slug ? `${page.title} — BricoWerx docs` : 'BricoWerx documentation',
+    title: slug ? `${page.title} — Docs` : 'Documentation',
     description: page.lead,
+    alternates: { canonical: docHref(slug) },
   };
 }

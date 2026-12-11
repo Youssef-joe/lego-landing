@@ -65,6 +65,8 @@ export default function Hero() {
               <form onSubmit={handleSubmit} className="hero-form">
                   <input 
                     type="email" 
+                    aria-label="Work email"
+                    autoComplete="email"
                     placeholder="Work email" 
                     required 
                     value={email}

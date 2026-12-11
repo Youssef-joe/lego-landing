@@ -393,7 +393,7 @@ section { scroll-margin-top: 80px; }
 @media (max-width: 768px) { .footer-grid { grid-template-columns: 1fr 1fr; gap: 32px; } }
 .footer-brand span { font-family: var(--ff-head); font-weight: 600; font-size: 18px; color: var(--ink); }
 .footer-brand p { margin-top: 8px; font-size: 14px; color: var(--body); }
-.footer-col h4 { font-family: var(--ff-body); font-weight: 600; font-size: 14px; color: var(--ink); margin-bottom: 12px; }
+.footer-col h2, .footer-col h4 { font-family: var(--ff-body); font-weight: 600; font-size: 14px; line-height: 1.4; letter-spacing: normal; color: var(--ink); margin-bottom: 12px; }
 .footer-col ul { list-style: none; }
 .footer-col li { margin-bottom: 8px; }
 .footer-col a { font-size: 14px; color: var(--body); }
