@@ -8,7 +8,7 @@ import '../check/check.css';
 import './a11y.css';
 
 export const metadata: Metadata = {
-  title: 'Free accessibility tools: WCAG 2.2 site check, contrast checker, statement generator · BricoWerx',
+  title: 'Free accessibility tools: WCAG 2.2 site check, contrast checker, statement generator',
   description:
     'Check any site against WCAG 2.2, test colour contrast with the closest passing colour, write an accessibility statement, and track it all in the Console or from your AI assistant. Free, no sign-up.',
   alternates: { canonical: '/accessibility' },

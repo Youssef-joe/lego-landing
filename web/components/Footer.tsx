@@ -14,7 +14,7 @@ export default function Footer() {
               <p>Building from the parts already at hand.</p>
             </div>
             <div className="footer-col">
-              <h4>Product</h4>
+              <h2>Product</h2>
               <ul>
                 <li><a href="#problem">Why BricoWerx</a></li>
                 <li><a href="#how">How it works</a></li>
@@ -23,7 +23,7 @@ export default function Footer() {
               </ul>
             </div>
             <div className="footer-col">
-              <h4>Resources</h4>
+              <h2>Resources</h2>
               <ul>
                 <li><a href="/docs">Documentation</a></li>
                 <li><a href="/docs/mcp">MCP reference</a></li>
@@ -32,7 +32,7 @@ export default function Footer() {
               </ul>
             </div>
             <div className="footer-col">
-              <h4>Elsewhere</h4>
+              <h2>Elsewhere</h2>
               <ul>
                 <li><a href="#">GitHub</a></li>
               </ul>
