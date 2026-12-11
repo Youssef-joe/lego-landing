@@ -1,0 +1,6 @@
+.pv { max-width: 760px; }
+.pv h1 { text-align: left; margin-bottom: 6px; }
+.pv h2 { text-align: left; font-size: 22px; margin: 32px 0 10px; }
+.pv p, .pv li { font-size: 16px; line-height: 1.65; }
+.pv ul { padding-left: 20px; display: grid; gap: 8px; }
+.pv code { font-size: 14px; }
