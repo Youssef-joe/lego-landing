@@ -28,15 +28,17 @@ export default function GettingStarted() {
 curl -fsSL https://github.com/ScienceWerx-Inc/brico_release/releases/latest/download/install.sh \\
   | BRICO_VERSION=0.1.0 BRICO_INSTALL_DIR=/usr/local/bin sh`}</Code>
 
-      <h3 id="install-npm">npm</h3>
-      <Code>{`npm install -g bricowerx`}</Code>
-      <p>The npm package downloads the same checksummed release binary.</p>
+      <h3 id="install-windows">Windows, or a direct download</h3>
+      <p>
+        Download the binary for your platform from the <a href="/download">download page</a>. Each file is listed in the
+        release&rsquo;s <code>SHA256SUMS.txt</code>, so you can check it before you run it. On Windows, rename it to{' '}
+        <code>brico.exe</code> and put it in a folder on your <code>PATH</code>.
+      </p>
 
-      <h3 id="install-source">From source</h3>
-      <p>Requires Go. The result is the same binary.</p>
-      <Code>{`git clone https://github.com/ScienceWerx-Inc/bricowerx.git
-cd bricowerx/engine
-go build -o ../brico ./cmd/brico`}</Code>
+      <Callout>
+        <code>npm install -g bricowerx</code> and the VS Code, Open VSX and JetBrains marketplace listings are coming
+        soon. Until then, use the install script or the files on the download page; they are the same builds.
+      </Callout>
 
       <p>Confirm it works:</p>
       <Code>{`brico --version
