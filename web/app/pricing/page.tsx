@@ -7,7 +7,7 @@ import './pricing.css';
 export const metadata: Metadata = {
   title: 'Pricing: free checks, Team at $39 per developer',
   description:
-    'Site checks, Guard, the Console and the Duplicate Feature Report are free. Team adds shared feature memory, reuse across client projects and the Builder: $39 per developer per month, 14-day free trial.',
+    'Site checks, Guard, the Console, feature indexing and the Duplicate Feature Report are free. Team adds find, reuse across client projects, team memory and the Builder: $39 per developer per month, 14-day free trial.',
   alternates: { canonical: '/pricing' },
 };
 
@@ -16,11 +16,12 @@ const FREE = [
   'brico guard in the CLI, your editor and CI',
   'Console workspace with scores and trends',
   'Hosted MCP tools for your AI assistant',
+  'Feature memory: index your projects and list what each one does',
   'Duplicate Feature Report for your projects',
 ];
 
 const TEAM = [
-  'Feature memory: index every project once, find any feature in seconds',
+  'Find: search every project for a feature, ranked by fit',
   'Reuse a feature into another project, checked in a worktree, with a receipt',
   'Fleet: port one feature into many client projects at once',
   'Team memory your whole team shares, one workspace per client',
