@@ -41,3 +41,18 @@
   .dr-table th:nth-child(5), .dr-table td:nth-child(5), .dr-table th:nth-child(4), .dr-table td:nth-child(4) { display: none; }
 }
 @media (max-width: 600px) { .dr .cx-nav a:nth-child(n + 2), .dp .cx-nav a:nth-child(n + 3) { display: none; } }
+
+/* Reuse receipt (/rc/<id>) */
+.rc-summary { margin: -6px 0 0; max-width: 70ch; }
+.rc-ok { color: #2F7D4F; }
+.rc-block { padding: 20px 22px; margin: 0 0 18px; }
+.rc-block h2 { font-size: 1.15rem; margin: 0 0 6px; }
+.rc-block .dr-table th { text-align: left; font-weight: 400; color: var(--ink); }
+.rc-checks { list-style: none; margin: 12px 0 0; padding: 0; }
+.rc-checks li { display: flex; gap: 10px; align-items: baseline; padding: 9px 0; border-bottom: 1px solid var(--mist); flex-wrap: wrap; }
+.rc-checks li:last-child { border-bottom: none; }
+.rc-checks li > span:first-child { font-weight: 700; width: 1em; }
+.rc-pass > span:first-child { color: #2F7D4F; }
+.rc-fail > span:first-child { color: #B3412F; }
+.rc-before > span:first-child { color: #857D73; }
+.rc-block .dr-table tr:last-child th { border-bottom: none; }
