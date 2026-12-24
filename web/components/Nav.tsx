@@ -30,6 +30,7 @@ export default function Nav() {
               <li><a href="#guard">Guard</a></li>
               <li><a href="/builder">Builder</a></li>
               <li><a href="/download">Download</a></li>
+              <li><a href="/pricing">Pricing</a></li>
             </ul>
           </nav>
           <div className="nav-cta">

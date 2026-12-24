@@ -16,6 +16,20 @@ export const useSession = () => useContext(SessionContext);
 
 type Mode = 'create' | 'key' | 'owner';
 
+/** Where to go after signing in: ?next=/pricing. Only paths on this site. */
+function nextPath(): string | null {
+  if (typeof window === 'undefined') return null;
+  const n = new URLSearchParams(window.location.search).get('next') ?? '';
+  return /^\/(?!\/)[\w\-/?=&.]*$/.test(n) ? n : null;
+}
+
+/** Signed in: continue to ?next= if there is one, else show the console. */
+const afterSignIn = (load: () => Promise<void>) => {
+  const n = nextPath();
+  if (n) window.location.href = n;
+  else return load();
+};
+
 async function post(url: string, body: unknown) {
   const res = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
   const d = await res.json().catch(() => null);
@@ -56,10 +70,10 @@ export default function Shell({ children }: { children: React.ReactNode }) {
         setNewKey(d.key);
       } else if (mode === 'key') {
         await post('/api/console/session', { key: value });
-        await load();
+        await afterSignIn(load);
       } else {
         await post('/api/admin/login', { token: value });
-        await load();
+        await afterSignIn(load);
       }
       setValue('');
     } catch (e) {
@@ -134,8 +148,8 @@ export default function Shell({ children }: { children: React.ReactNode }) {
                 <code>{newKey}</code>
                 <CopyButton text={newKey} />
               </div>
-              <button type="button" className="cx-btn" style={{ marginTop: 16, width: '100%' }} onClick={() => { setNewKey(null); load(); }}>
-                I saved it, open the console
+              <button type="button" className="cx-btn" style={{ marginTop: 16, width: '100%' }} onClick={() => { setNewKey(null); void afterSignIn(load); }}>
+                {nextPath() === '/pricing' ? 'I saved it, continue to checkout' : 'I saved it, open the console'}
               </button>
             </div>
           </div>
