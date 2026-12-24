@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useRef, useState } from 'react';
 import { LineChart, StatusStrip, shortTime } from '@/components/console/charts';
+import PlanStrip from '@/components/console/PlanStrip';
 import { useSession } from '@/components/console/Shell';
 import { Badge, StatusIcon, ago, checkGrade, isStale, pct, send, useApi, useToast, usd } from '@/components/console/ui';
 import { grade, type Grade } from '@/lib/console/score';
@@ -91,6 +92,7 @@ export default function ConsoleOverview() {
 
   return (
     <div>
+      <PlanStrip />
       <div className="cx-spread">
         <div>
           <h1>All projects</h1>

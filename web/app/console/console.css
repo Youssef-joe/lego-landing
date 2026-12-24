@@ -208,3 +208,5 @@
 @media (max-width: 600px) { .cx-ws-name { display: none; } }
 .cx-login.cx-login-wide { max-width: 560px; }
 .cx-keybox .cx-code-copy { position: static; flex: none; opacity: 1; }
+.cx-plan { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; margin-bottom: 16px; font-size: 14px; }
+@media (max-width: 600px) { .cx-plan { flex-direction: column; align-items: flex-start; } }
