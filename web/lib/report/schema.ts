@@ -25,11 +25,11 @@ const MAX_PROJECTS = 200;
 
 export class ReportInvalid extends Error {}
 
-const fail = (msg: string): never => {
+export const fail = (msg: string): never => {
   throw new ReportInvalid(msg);
 };
 
-function str(v: unknown, where: string, max = 400, required = true): string {
+export function str(v: unknown, where: string, max = 400, required = true): string {
   if (v === undefined || v === null) return required ? fail(`${where} is missing`) : '';
   if (typeof v !== 'string') return fail(`${where} must be text`);
   const s = v.replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, max);
@@ -37,17 +37,17 @@ function str(v: unknown, where: string, max = 400, required = true): string {
   return s;
 }
 
-function num(v: unknown, where: string, min = 0, max = 1e9, decimals = 1): number {
+export function num(v: unknown, where: string, min = 0, max = 1e9, decimals = 1): number {
   if (typeof v !== 'number' || !Number.isFinite(v)) return fail(`${where} must be a number`);
   if (v < min || v > max) fail(`${where} is out of range`);
   const f = 10 ** decimals;
   return Math.round(v * f) / f;
 }
 
-const obj = (v: unknown, where: string): Record<string, unknown> =>
+export const obj = (v: unknown, where: string): Record<string, unknown> =>
   v && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, unknown>) : fail(`${where} must be an object`);
 
-const arr = (v: unknown, where: string, max: number): unknown[] => {
+export const arr = (v: unknown, where: string, max: number): unknown[] => {
   if (!Array.isArray(v)) return fail(`${where} must be a list`);
   if (v.length > max) fail(`${where} has more than ${max} entries`);
   return v;

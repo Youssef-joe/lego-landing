@@ -6,7 +6,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "test": "tsx --test lib/check/*.test.ts lib/a11y/*.test.ts lib/console/*.test.ts lib/billing/*.test.ts lib/report/*.test.ts"
+    "test": "tsx --test lib/check/*.test.ts lib/a11y/*.test.ts lib/console/*.test.ts lib/billing/*.test.ts lib/report/*.test.ts lib/receipt/*.test.ts"
   },
   "dependencies": {
     "@vercel/analytics": "^2.0.1",
