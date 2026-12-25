@@ -19,53 +19,68 @@ const ORIGIN = 'https://www.bricowerx.com';
 
 type Release = { tag: string; publishedAt: string | null; url: string; assets: Asset[] };
 
-/** The newest public release. If GitHub can't be reached, the links still work through releases/latest. */
+type GhRelease = {
+  tag_name: string;
+  draft: boolean;
+  prerelease: boolean;
+  published_at: string | null;
+  html_url: string;
+  assets: { name: string; browser_download_url: string; size: number }[];
+};
+
+const isVsix = (name: string) => name.endsWith('.vsix');
+const isJetbrains = (name: string) => name.startsWith('brico-jetbrains') && name.endsWith('.zip');
+
+/**
+ * The newest public release, for the CLI. The editor plugins ship on their own
+ * schedule, so each comes from the newest release that has one: a CLI-only
+ * release must not hide them. If GitHub can't be reached, the links still work.
+ */
 async function latestRelease(): Promise<Release> {
   try {
-    const res = await fetch(`https://api.github.com/repos/${REPO}/releases/latest`, {
+    const res = await fetch(`https://api.github.com/repos/${REPO}/releases?per_page=10`, {
       headers: { accept: 'application/vnd.github+json', 'x-github-api-version': '2022-11-28' },
       next: { revalidate: 3600 },
       signal: AbortSignal.timeout(5000),
     });
     if (!res.ok) throw new Error(`GitHub ${res.status}`);
-    const j = (await res.json()) as {
-      tag_name: string;
-      published_at: string | null;
-      html_url: string;
-      assets: { name: string; browser_download_url: string; size: number }[];
-    };
-    return {
-      tag: j.tag_name,
-      publishedAt: j.published_at,
-      url: j.html_url,
-      assets: j.assets.map((a) => ({ name: a.name, url: a.browser_download_url, size: a.size })),
-    };
+    const all = ((await res.json()) as GhRelease[]).filter((r) => !r.draft && !r.prerelease);
+    const newest = all[0];
+    if (!newest) throw new Error('no release');
+    const asset = (a: GhRelease['assets'][number]): Asset => ({ name: a.name, url: a.browser_download_url, size: a.size });
+    const assets = newest.assets.map(asset);
+    for (const want of [isVsix, isJetbrains]) {
+      if (assets.some((a) => want(a.name))) continue;
+      const found = all.flatMap((r) => r.assets).find((a) => want(a.name));
+      if (found) assets.push(asset(found));
+    }
+    return { tag: newest.tag_name, publishedAt: newest.published_at, url: newest.html_url, assets };
   } catch {
-    const tag = 'v0.3.0';
-    const names = [
+    const tag = 'v0.4.0';
+    const file = (t: string, name: string): Asset => ({ name, url: `https://github.com/${REPO}/releases/download/${t}/${name}`, size: 0 });
+    const cli = [
       'brico-darwin-arm64',
       'brico-darwin-amd64',
       'brico-linux-amd64',
       'brico-linux-arm64',
       'brico-windows-amd64.exe',
       'brico-windows-arm64.exe',
-      'bricowerx-0.3.0.vsix',
-      'brico-jetbrains-0.3.0.zip',
       'SHA256SUMS.txt',
     ];
     return {
       tag,
       publishedAt: null,
       url: `https://github.com/${REPO}/releases/tag/${tag}`,
-      assets: names.map((name) => ({ name, url: `https://github.com/${REPO}/releases/download/${tag}/${name}`, size: 0 })),
+      // The plugins were last built for 0.3.0.
+      assets: [...cli.map((n) => file(tag, n)), file('v0.3.0', 'bricowerx-0.3.0.vsix'), file('v0.3.0', 'brico-jetbrains-0.3.0.zip')],
     };
   }
 }
 
 export default async function DownloadPage() {
   const rel = await latestRelease();
-  const vsix = rel.assets.find((a) => a.name.endsWith('.vsix'));
-  const jetbrains = rel.assets.find((a) => a.name.startsWith('brico-jetbrains') && a.name.endsWith('.zip'));
+  const vsix = rel.assets.find((a) => isVsix(a.name));
+  const jetbrains = rel.assets.find((a) => isJetbrains(a.name));
   const date = rel.publishedAt ? new Date(rel.publishedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) : null;
 
   return (
@@ -112,10 +127,14 @@ export default async function DownloadPage() {
         <section className="cx-card dl-sec" id="cli">
           <div className="dl-head">
             <h2>brico CLI</h2>
-            <p className="cx-muted">Checks and fixes your code: security, SEO and AEO, plus the reusable modules of the BricoWerx builder.</p>
+            <p className="cx-muted">
+              Finds the features you built more than once, checks and fixes your code (security, SEO and AEO), and holds the reusable modules of the
+              BricoWerx builder.
+            </p>
           </div>
           <CliPicker assets={rel.assets} />
-          <Code>{`brico guard            # check security, SEO and AEO
+          <Code>{`brico scan ~/code      # every project in a folder: what you built twice
+brico guard            # check security, SEO and AEO
 brico guard --fix      # repair what is mechanical, show the rest
 brico seo --fix        # write robots.txt, sitemap, llms.txt and metadata`}</Code>
         </section>
