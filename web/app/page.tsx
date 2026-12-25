@@ -5,12 +5,9 @@ import McpRushBadge from '@/components/McpRushBadge';
 import ProofStrip from '@/components/ProofStrip';
 import Problem from '@/components/Problem';
 import HowItWorks from '@/components/HowItWorks';
+import AgencyBand from '@/components/AgencyBand';
 
-import Capture from '@/components/Capture';
-import Piece from '@/components/Piece';
 import ForAI from '@/components/ForAI';
-import Inside from '@/components/Inside';
-import Roadmap from '@/components/Roadmap';
 import Guard from '@/components/Guard';
 import Faq from '@/components/Faq';
 
@@ -25,15 +22,13 @@ export default function Page() {
       <Nav />
       <main>
         <Hero />
-        <McpRushBadge />
         <ProofStrip />
         <Problem />
         <HowItWorks />
-        <Piece />
+        <AgencyBand />
         <ForAI />
+        <McpRushBadge />
         <Guard />
-        <Inside />
-        <Roadmap />
         <Faq />
         <Waitlist />
         <Footer />

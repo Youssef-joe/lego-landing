@@ -9,7 +9,7 @@ type Props = {
   onClose: () => void;
 };
 
-/** Your email becomes a brick that drops into the Vault. Pure CSS motion. */
+/** Your email becomes a brick that drops into place. Pure CSS motion. */
 export default function SignupSuccessModal({ email, open, onClose }: Props) {
   const closeRef = useRef<HTMLButtonElement>(null);
   const [mounted, setMounted] = useState(false);
@@ -42,7 +42,7 @@ export default function SignupSuccessModal({ email, open, onClose }: Props) {
       className="joy-overlay"
       role="dialog"
       aria-modal="true"
-      aria-label="You're on the waitlist"
+      aria-label="You're on the list"
       onClick={onClose}
     >
       <div className="joy-card" onClick={(e) => e.stopPropagation()}>
@@ -61,16 +61,15 @@ export default function SignupSuccessModal({ email, open, onClose }: Props) {
           </span>
         </div>
 
-        <p className="joy-kicker">Brick secured in the Vault</p>
+        <p className="joy-kicker">Brick in place</p>
         <h2 className="joy-title">You&apos;re on the list</h2>
         <p className="joy-email">{email}</p>
         <p className="joy-sub">
-          One email when the Vault opens, one when the binary is yours. No spam, ever.
+          New releases and early Builder access, a few times a year. No spam, ever.
         </p>
         <div className="joy-chips">
-          <span className="chip">First binary</span>
-          <span className="chip">Founding badge</span>
-          <span className="chip">A vote on what ships next</span>
+          <span className="chip">New releases</span>
+          <span className="chip">Early Builder access</span>
         </div>
         <button type="button" className="btn-fill joy-cta" onClick={onClose}>
           Back to the page

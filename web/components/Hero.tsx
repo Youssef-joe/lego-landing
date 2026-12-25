@@ -1,44 +1,17 @@
-'use client';
-
-import { useState } from 'react';
 import BrickText from '@/components/BrickText';
-import SignupSuccessModal from '@/components/SignupSuccessModal';
-import { submitWaitlist } from '@/lib/waitlist/client';
+
+// An example report: the shape of what `brico scan` shows, with made-up features.
+const ROWS = [
+  { name: 'Team invitations', projects: 4, hours: 61 },
+  { name: 'Stripe billing', projects: 3, hours: 48 },
+  { name: 'Magic-link sign-in', projects: 5, hours: 37 },
+  { name: 'File uploads to S3', projects: 3, hours: 22 },
+  { name: 'Booking calendar', projects: 2, hours: 19 },
+];
+const TOTAL = ROWS.reduce((n, r) => n + r.hours, 0);
+const RATE = 75;
 
 export default function Hero() {
-  const [email, setEmail] = useState('');
-  const [status, setStatus] = useState<'idle' | 'sending' | 'error'>('idle');
-  const [error, setError] = useState('');
-  const [celebrating, setCelebrating] = useState('');
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!email || status === 'sending') return;
-    setStatus('sending');
-    setError('');
-    const result = await submitWaitlist({ email, source: 'hero' });
-    if (result.ok) {
-      setCelebrating(email.trim());
-      setEmail('');
-      setStatus('idle');
-    } else {
-      setError(result.error);
-      setStatus('error');
-    }
-  };
-
-  const pieces = [
-    { name: 'auth', v: '0.2.0', proj: 5 },
-    { name: 'payments', v: '1.1.0', proj: 3 },
-    { name: 'mailer', v: '0.9.1', proj: 8 },
-    { name: 'logger', v: '2.0.0', proj: 12 },
-    { name: 'rate-limit', v: '0.4.0', proj: 2 },
-    { name: 's3-upload', v: '1.0.1', proj: 4 },
-    { name: 'webhooks', v: '0.8.0', proj: 3 },
-    { name: 'feature-flags', v: '1.2.0', proj: 6 },
-    { name: 'audit-log', v: '0.1.5', proj: 1 },
-  ];
-
   return (
     <>
       <section id="hero" style={{ paddingBottom: '64px' }}>
@@ -56,54 +29,44 @@ export default function Hero() {
         </div>
         <div className="container">
           <div className="hero-text" style={{ paddingBottom: '48px' }}>
-            <span className="chip chip-launch">Launching soon · Join the Waitlist</span>
-            <BrickText text="Developers don't have to start from scratch." />
-            <p className="hero-sub reveal" data-delay="1">Build from your team's existing knowledge, code, and decisions — instead of rebuilding them every time.</p>
-            
-            <div className="reveal" data-delay="2" style={{ marginTop: '32px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '20px', width: '100%', maxWidth: '480px' }}>
-              <>
-              <form onSubmit={handleSubmit} className="hero-form">
-                  <input 
-                    type="email" 
-                    aria-label="Work email"
-                    autoComplete="email"
-                    placeholder="Work email" 
-                    required 
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    disabled={status === 'sending'}
-                  />
-                  <button type="submit" className="btn-fill hero-submit" disabled={status === 'sending'}>{status === 'sending' ? 'Joining…' : 'Join the waitlist'}</button>
-                </form>
-                {status === 'error' && (
-                  <p style={{ color: '#b3261e', fontSize: '14px' }}>{error}</p>
-                )}
-                </>
-              <SignupSuccessModal email={celebrating} open={celebrating !== ''} onClose={() => setCelebrating('')} />
-              
+            <span className="chip chip-launch">New in 0.4 · brico scan</span>
+            <BrickText text="Stop building the same feature twice." />
+            <p className="hero-sub reveal" data-delay="1">
+              BricoWerx remembers every feature your team has built, shows what you built more than once and what it cost, and reuses the version you
+              keep in the next project, checked against that project&apos;s own build.
+            </p>
+
+            <div className="reveal hero-start" data-delay="2">
+              <code className="hero-cmd">
+                <span aria-hidden="true">$ </span>brico scan ~/code
+              </code>
+              <div className="hero-ctas">
+                <a href="/duplicates" className="btn-fill">Get your free report</a>
+                <a href="/agencies" className="btn-ghost">For agencies</a>
+              </div>
+              <p className="hero-note">Free. Your code stays on your machine.</p>
             </div>
           </div>
         </div>
 
-        {/* Static Library Graphic */}
         <div className="hero-vault">
-          
-          <div className="library reveal" data-delay="3" style={{ position: 'relative', left: 'auto', top: 'auto', transform: 'none', zIndex: 10, width: '400px', maxWidth: '100%' }}>
+          <div className="library reveal" data-delay="3" style={{ position: 'relative', left: 'auto', top: 'auto', transform: 'none', zIndex: 10, width: '420px', maxWidth: '100%' }}>
             <div className="library-head">
-              <span>Your library</span>
-              <code>vault/pieces</code>
+              <span>Built more than once</span>
+              <code>example report</code>
             </div>
-            <div className="stagger-in vault-grid">
-              {pieces.map((p, i) => (
-                <div key={i} style={{ padding: '12px 10px', background: 'rgba(255,255,255,0.06)', borderRadius: '12px', display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                  <code style={{ fontSize: '12px', color: 'var(--code-accent)' }}>{p.name}</code>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <span style={{ fontSize: '10px', color: 'var(--on-dark-3)', fontFamily: 'var(--ff-mono)' }}>{p.v}</span>
-                    <span style={{ fontSize: '9px', color: 'var(--sage)', padding: '2px 6px', background: 'var(--wash-sage)', borderRadius: '4px' }}>proven</span>
-                  </div>
-                </div>
+            <ul className="stagger-in hero-report">
+              {ROWS.map((r) => (
+                <li key={r.name}>
+                  <span className="hr-name">{r.name}</span>
+                  <span className="hr-proj">{r.projects} projects</span>
+                  <span className="hr-hours">{r.hours} h</span>
+                </li>
               ))}
-            </div>
+            </ul>
+            <p className="hero-report-total">
+              <b>{TOTAL} hours</b> built again · ${(TOTAL * RATE).toLocaleString('en-US')} at ${RATE}/h
+            </p>
           </div>
 
           <style dangerouslySetInnerHTML={{__html: `
@@ -114,16 +77,16 @@ export default function Hero() {
           <div className="static-chips-layer reveal" data-delay="3">
             {/* 6 fragments */}
             <div className="fragment frag-code" style={{ top: "30px", left: "10%", "--dx": "0", "--dy": "0", "--rot": "-7" } as React.CSSProperties}>
-              <code>export class</code>
-              <code>AuthModule {'{'}{'}'}</code>
+              <code>export function</code>
+              <code>InviteMember()</code>
             </div>
             <div className="fragment frag-component" style={{ top: "60px", right: "12%", "--dx": "0", "--dy": "0", "--rot": "6" } as React.CSSProperties}>
               <span style={{ fontSize: "13px", color: "var(--body)" } as React.CSSProperties}>Button / primary</span>
               <div className="mini-btn">Continue</div>
             </div>
             <div className="fragment frag-list" style={{ top: "240px", left: "6%", "--dx": "0", "--dy": "0", "--rot": "-5" } as React.CSSProperties}>
-              <div><span className="avatar"></span><span style={{ fontSize: "13px" } as React.CSSProperties}>Avatar + name row</span></div>
-              <div className="frag-meta">used in 4 projects</div>
+              <div><span className="avatar"></span><span style={{ fontSize: "13px" } as React.CSSProperties}>Team members row</span></div>
+              <div className="frag-meta">built in 4 projects</div>
             </div>
             <div className="fragment frag-tokens" style={{ top: "220px", right: "8%", "--dx": "0", "--dy": "0", "--rot": "8" } as React.CSSProperties}>
               <span style={{ fontSize: "13px", color: "var(--body)" } as React.CSSProperties}>Tokens</span>
@@ -139,8 +102,8 @@ export default function Hero() {
               <div className="fake-input"></div>
             </div>
             <div className="fragment frag-file" style={{ bottom: "40px", right: "16%", "--dx": "0", "--dy": "0", "--rot": "5" } as React.CSSProperties}>
-              <code>jwt.strategy.ts</code>
-              <div className="frag-meta">proven · 3 projects</div>
+              <code>invites/accept.ts</code>
+              <div className="frag-meta">copied · 3 projects</div>
             </div>
           </div>
         </div>

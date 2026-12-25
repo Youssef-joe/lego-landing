@@ -5,15 +5,15 @@ import './globals.css';
 const SITE = 'https://www.bricowerx.com';
 const NAME = 'BricoWerx';
 const DESCRIPTION =
-  "BricoWerx keeps your team's proven code as versioned, searchable pieces — so engineers and AI assistants reuse them instead of rebuilding them.";
+  'BricoWerx remembers every feature your team has built, shows what you built more than once and what it cost, and reuses the version you keep in the next project, checked against its own build.';
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE),
-  title: { default: "BricoWerx — Developers don't have to start from scratch", template: `%s · ${NAME}` },
+  title: { default: "BricoWerx — Stop building the same feature twice", template: `%s · ${NAME}` },
   description: DESCRIPTION,
   alternates: { canonical: '/' },
-  openGraph: { type: 'website', siteName: NAME, url: SITE, title: "BricoWerx — Developers don't have to start from scratch", description: DESCRIPTION },
-  twitter: { card: 'summary_large_image', title: "BricoWerx — Developers don't have to start from scratch", description: DESCRIPTION },
+  openGraph: { type: 'website', siteName: NAME, url: SITE, title: "BricoWerx — Stop building the same feature twice", description: DESCRIPTION },
+  twitter: { card: 'summary_large_image', title: "BricoWerx — Stop building the same feature twice", description: DESCRIPTION },
 };
 
 /** Who we are and what the product is, for search and answer engines. */

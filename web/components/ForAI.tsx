@@ -12,22 +12,15 @@ const toolSigStyle = {
 } as React.CSSProperties;
 
 const TOOLS = [
-  ['search_pieces(query, kind?)', 'Meaning-based search across the Vault.'],
-  ['get_piece(name, level)', 'Card, surface, summary or source — the caller picks.'],
-  ['plan_reuse(task)', 'What to reuse for a task, and what is genuinely new.'],
-  ['get_relations(name, kind?)', 'What this piece depends on, and what depends on it.'],
+  ['search_features(query)', 'Plain-language search of everything your team remembers, ranked by fit to this project.'],
+  ['fit_feature(id)', 'A one-line verdict and the next step: library swaps, missing pieces, where the files go.'],
+  ['adapt_feature(id)', 'A file-by-file port plan with import rewrites and the project\'s own checks.'],
+  ['remember_feature(…)', 'Your agent saves what it just built, so the next project can find it.'],
 ];
 
 const traceRowStyle = { display: 'flex', gap: '16px' } as React.CSSProperties;
 const labelStyle = (color: string) => ({ color, minWidth: '56px' }) as React.CSSProperties;
-const tokStyle = { color: 'var(--on-dark-3)' } as React.CSSProperties;
 
-const statCardStyle = {
-  background: 'rgba(255,255,255,0.06)',
-  borderRadius: '20px',
-  padding: '24px',
-  textAlign: 'center',
-} as React.CSSProperties;
 
 export default function ForAI() {
   return (
@@ -39,12 +32,12 @@ export default function ForAI() {
               <span className="chip">For AI assistants</span>
             </div>
             <h2 style={{ textAlign: 'center', maxWidth: '22ch', margin: '0 auto' } as React.CSSProperties}>
-              Your assistant gets a librarian instead of the whole library.
+              Your coding agent asks before it writes.
             </h2>
             <p style={{ textAlign: 'center', margin: '24px auto 0', fontSize: '20px', lineHeight: '1.5', maxWidth: '60ch' } as React.CSSProperties}>
-              <code style={{ color: 'var(--code-accent)', fontSize: '16px' } as React.CSSProperties}>brico mcp</code> exposes
-              the Vault over the Model Context Protocol. Claude, Cursor, IDE agents, internal copilots — any MCP-capable
-              assistant can search your pieces and recommend reuse before writing anything new.
+              <code style={{ color: 'var(--code-accent)', fontSize: '16px' } as React.CSSProperties}>brico mcp</code> gives
+              Claude Code, Cursor and any other MCP client your team&apos;s feature memory. Before it writes a new feature, it
+              checks whether you already built one, and how well it fits.
             </p>
 
             {/* 4 tool cards */}
@@ -65,39 +58,28 @@ export default function ForAI() {
               <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', fontFamily: 'var(--ff-mono)', fontSize: '14px', lineHeight: '1.7' } as React.CSSProperties}>
                 <div className="trace-row" style={traceRowStyle}>
                   <span style={labelStyle('var(--on-dark-3)')}>DEV →</span>
-                  <span style={{ color: 'var(--on-dark)' } as React.CSSProperties}>&quot;add jwt auth to the billing service&quot;</span>
+                  <span style={{ color: 'var(--on-dark)' } as React.CSSProperties}>&quot;add team invitations to the billing app&quot;</span>
                 </div>
                 <div className="trace-row" style={traceRowStyle}>
                   <span style={labelStyle('var(--code-accent)')}>TOOL →</span>
-                  <span style={{ color: 'var(--on-dark-3)' } as React.CSSProperties}>plan_reuse(&quot;jwt auth, nest&quot;)</span>
-                  <span className="trace-tok" style={tokStyle}>· 38 tok</span>
+                  <span style={{ color: 'var(--on-dark-3)' } as React.CSSProperties}>search_features(&quot;team invitations&quot;)</span>
                 </div>
                 <div className="trace-row" style={traceRowStyle}>
-                  <span style={labelStyle('var(--terracotta)')}>VAULT →</span>
-                  <span style={{ color: 'var(--on-dark-3)' } as React.CSSProperties}>auth@0.2.0 · card + surface</span>
-                  <span className="trace-tok" style={tokStyle}>· 244 tok</span>
+                  <span style={labelStyle('var(--terracotta)')}>MEMORY →</span>
+                  <span style={{ color: 'var(--on-dark-3)' } as React.CSSProperties}>acme-crm/team-invites · 78% fit · swap resend → postmark</span>
                 </div>
                 <div className="trace-row" style={traceRowStyle}>
-                  <span style={labelStyle('var(--code-accent)')}>TOOL →</span>
-                  <span style={{ color: 'var(--on-dark-3)' } as React.CSSProperties}>&quot;reuse auth@0.2.0; new: billing webhooks&quot;</span>
+                  <span style={labelStyle('var(--code-accent)')}>AGENT →</span>
+                  <span style={{ color: 'var(--on-dark-3)' } as React.CSSProperties}>&quot;Reusing acme-crm&apos;s invites; only the email sender changes.&quot;</span>
                 </div>
               </div>
             </div>
 
-            {/* Comparison */}
-            <div className="ai-compare" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '24px', marginTop: '48px' } as React.CSSProperties}>
-              <div style={statCardStyle}>
-                <p style={{ fontFamily: 'var(--ff-head)', fontWeight: '500', fontSize: '28px', color: 'var(--on-dark)' } as React.CSSProperties}>~300</p>
-                <p style={{ fontSize: '15px', marginTop: '8px' } as React.CSSProperties}>tokens · Vault answer</p>
-              </div>
-              <div style={statCardStyle}>
-                <p style={{ fontFamily: 'var(--ff-head)', fontWeight: '500', fontSize: '18px', color: 'var(--on-dark)' } as React.CSSProperties}>Full repo scan</p>
-                <p style={{ fontSize: '15px', marginTop: '8px' } as React.CSSProperties}>Repo-indexing assistant</p>
-              </div>
+            <div className="start-cmds" style={{ marginTop: '48px' } as React.CSSProperties}>
+              <code>claude mcp add brico -- brico mcp</code>
             </div>
-
-            <p style={{ textAlign: 'center', marginTop: '32px', fontSize: '16px', color: 'var(--on-dark-3)' } as React.CSSProperties}>
-              A 10,000-piece Vault carries about 40 MB of vectors — it fits on the laptop that asks the question.
+            <p style={{ textAlign: 'center', marginTop: '24px', fontSize: '16px', color: 'var(--on-dark-3)' } as React.CSSProperties}>
+              Search, fit and adapt are on Team. Remembering and listing features are free. <a href="/docs/mcp" style={{ color: 'var(--code-accent)' } as React.CSSProperties}>MCP reference →</a>
             </p>
           </div>
         </div>
