@@ -2,18 +2,20 @@
  * The Duplicate Feature Report, as `brico dupes --share` sends it (schema 1).
  * It holds feature names, summaries and line counts, never source code.
  * parseReport keeps only the fields below, trims every string and checks the
- * numbers, so what we store and render is exactly this shape.
+ * numbers, so what we store and render is exactly this shape. `copied` and
+ * `copies` (brico 0.3 and later) are optional: older reports read as no copies.
  */
 
-export type Impl = { id: string; project: string; name: string; title: string; summary: string; loc: number; files: number; stack: Record<string, string> };
-export type Group = { title: string; summary: string; keep: string; hoursRebuilt: number; implementations: Impl[] };
+/** copied: most of its code is word for word in a larger implementation (no build hours). */
+export type Impl = { id: string; project: string; name: string; title: string; summary: string; loc: number; files: number; stack: Record<string, string>; copied: boolean };
+export type Group = { title: string; summary: string; keep: string; hoursRebuilt: number; copies: number; implementations: Impl[] };
 export type Report = {
   schema: 1;
   generatedAt: string;
   tool: string;
   anonymized: boolean;
   assumptions: { locPerHour: number; hourlyRate: number; currency: string; minSimilarity: number };
-  totals: { projects: number; features: number; groups: number; implementations: number; redundant: number; hoursRebuilt: number; costRebuilt: number };
+  totals: { projects: number; features: number; groups: number; implementations: number; redundant: number; copies: number; hoursRebuilt: number; costRebuilt: number };
   projects: Array<{ name: string; features: number }>;
   groups: Group[];
 };
@@ -53,6 +55,9 @@ export const arr = (v: unknown, where: string, max: number): unknown[] => {
   return v;
 };
 
+/** An optional count: missing (older brico) reads as 0. */
+const count = (v: unknown, where: string): number => (v === undefined || v === null ? 0 : num(v, where, 0, 1e9, 0));
+
 function stack(v: unknown, where: string): Record<string, string> {
   if (v === undefined || v === null) return {};
   const o = obj(v, where);
@@ -83,6 +88,7 @@ export function parseReport(input: unknown): Report {
     groups: num(t['groups'], 'totals.groups'),
     implementations: num(t['implementations'], 'totals.implementations'),
     redundant: num(t['redundant'], 'totals.redundant'),
+    copies: count(t['copies'], 'totals.copies'),
     hoursRebuilt: num(t['hoursRebuilt'], 'totals.hoursRebuilt'),
     costRebuilt: num(t['costRebuilt'], 'totals.costRebuilt'),
   };
@@ -106,6 +112,7 @@ export function parseReport(input: unknown): Report {
         loc: num(m['loc'], `${w}.loc`),
         files: num(m['files'], `${w}.files`),
         stack: stack(m['stack'], `${w}.stack`),
+        copied: m['copied'] === true,
       };
     });
     if (implementations.length < 2) fail(`groups[${i}] needs at least two implementations`);
@@ -114,9 +121,12 @@ export function parseReport(input: unknown): Report {
       summary: str(o['summary'], `groups[${i}].summary`, 400, false),
       keep: str(o['keep'], `groups[${i}].keep`, 200),
       hoursRebuilt: num(o['hoursRebuilt'], `groups[${i}].hoursRebuilt`),
+      copies: count(o['copies'], `groups[${i}].copies`),
       implementations,
     };
   });
+
+  if (totals.copies > totals.redundant) fail('totals.copies is more than totals.redundant');
 
   return {
     schema: 1,

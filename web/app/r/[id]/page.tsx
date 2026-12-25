@@ -10,10 +10,15 @@ export const dynamic = 'force-dynamic';
 
 type Props = { params: Promise<{ id: string }> };
 
-const headline = (r: Report) =>
-  r.totals.groups === 0
-    ? 'No feature was built twice'
-    : `${hours(r.totals.hoursRebuilt)} spent rebuilding ${r.totals.groups} feature${r.totals.groups === 1 ? '' : 's'}`;
+/** Groups with build hours: features written again, not only copied. */
+const rebuiltGroups = (r: Report) => r.groups.filter((g) => g.hoursRebuilt > 0).length;
+
+const headline = (r: Report) => {
+  if (r.totals.groups === 0) return 'No feature was built twice';
+  const n = rebuiltGroups(r);
+  if (n === 0) return `${r.totals.copies} feature cop${r.totals.copies === 1 ? 'y' : 'ies'} to keep in sync`;
+  return `${hours(r.totals.hoursRebuilt)} spent rebuilding ${n} feature${n === 1 ? '' : 's'}`;
+};
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const s = await getReport((await params).id);
@@ -67,15 +72,19 @@ export default async function SharedReport({ params }: Props) {
             <small>{r.totals.implementations} implementations in all</small>
           </div>
           <div className="cx-card dr-stat">
-            <span>Implementations you didn’t need</span>
-            <b>{r.totals.redundant}</b>
-            <small>keep one of each, reuse it</small>
+            <span>Built again</span>
+            <b>{r.totals.redundant - r.totals.copies}</b>
+            <small>
+              {r.totals.copies > 0
+                ? `and ${r.totals.copies} copied, to keep in sync`
+                : 'keep one of each, reuse it'}
+            </small>
           </div>
         </section>
 
         {r.groups.length > 0 && (
           <section aria-labelledby="groups" className="dr-groups">
-            <h2 id="groups">What was rebuilt</h2>
+            <h2 id="groups">What was built more than once</h2>
             {r.groups.map((g) => (
               <article key={g.keep} className="cx-card dr-group">
                 <div className="dr-group-head">
@@ -83,13 +92,23 @@ export default async function SharedReport({ params }: Props) {
                     <h3>{g.title}</h3>
                     {g.summary && <p className="cx-muted">{g.summary}</p>}
                   </div>
-                  <div className="dr-group-cost">
-                    <b>{hours(g.hoursRebuilt)}</b>
-                    <span>{money(g.hoursRebuilt * a.hourlyRate, a.currency)}</span>
-                  </div>
+                  {g.hoursRebuilt > 0 ? (
+                    <div className="dr-group-cost">
+                      <b>{hours(g.hoursRebuilt)}</b>
+                      <span>
+                        {money(g.hoursRebuilt * a.hourlyRate, a.currency)}
+                        {g.copies > 0 ? ` · ${g.copies} copied` : ''}
+                      </span>
+                    </div>
+                  ) : (
+                    <div className="dr-group-cost">
+                      <b>{g.copies} copied</b>
+                      <span>keep in sync</span>
+                    </div>
+                  )}
                 </div>
                 <div className="dr-bar" aria-hidden="true">
-                  <span style={{ width: `${Math.max(3, (g.hoursRebuilt / maxHours) * 100)}%` }} />
+                  <span style={{ width: `${g.hoursRebuilt > 0 ? Math.max(3, (g.hoursRebuilt / maxHours) * 100) : 0}%` }} />
                 </div>
                 <table className="dr-table">
                   <caption className="sr-only">Implementations of {g.title}</caption>
@@ -109,6 +128,7 @@ export default async function SharedReport({ params }: Props) {
                         <td>
                           {im.name}
                           {im.id === g.keep && <span className="dr-keep-tag">keep this one</span>}
+                          {im.id !== g.keep && im.copied && <span className="dr-copied-tag">copied</span>}
                         </td>
                         <td className="dr-num">{im.loc.toLocaleString('en-US')}</td>
                         <td className="dr-num">{im.files}</td>
@@ -147,9 +167,13 @@ export default async function SharedReport({ params }: Props) {
               brico read each project on the developer’s machine, described its features and compared them. Two features count as the same job at{' '}
               {Math.round(a.minSimilarity * 100)}% similarity or more, across different projects.
             </li>
-            <li>In each group the largest implementation is the one to keep; the others are the rebuilt work.</li>
             <li>
-              Hours = lines of code ÷ {a.locPerHour} lines per hour of finished, tested code; money = hours × {money(a.hourlyRate, a.currency)}. Both are
+              In each group the largest implementation is the one to keep; the others are the rebuilt work. Only their lines that are not word for word
+              in a larger implementation count, because copied lines took no time to build.
+            </li>
+            <li>An implementation that is mostly copied (60% or more of its lines) is marked copied: what it costs is keeping the copies in sync.</li>
+            <li>
+              Hours = lines written ÷ {a.locPerHour} lines per hour of finished, tested code; money = hours × {money(a.hourlyRate, a.currency)}. Both are
               set by whoever ran the report.
             </li>
             <li>This page holds feature names, summaries and line counts. No source code was uploaded.</li>
