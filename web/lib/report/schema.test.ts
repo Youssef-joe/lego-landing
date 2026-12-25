@@ -58,3 +58,27 @@ test('money formats in the report currency', () => {
   assert.equal(money(30937.5, 'USD'), '$30,938');
   assert.equal(money(1200, 'EUR'), '€1,200');
 });
+
+test('copies: older reports read as none, newer ones are kept and checked', () => {
+  const old = parseReport(sample());
+  assert.equal(old.totals.copies, 0);
+  assert.equal(old.groups[0]!.copies, 0);
+  assert.equal(old.groups[0]!.implementations[1]!.copied, false);
+
+  const s: any = sample();
+  s.totals.copies = 1;
+  s.groups[0].copies = 1;
+  s.groups[0].hoursRebuilt = 0;
+  s.groups[0].implementations[1].copied = true;
+  s.groups[0].implementations[0].copied = 'yes';
+  const r = parseReport(s);
+  assert.equal(r.totals.copies, 1);
+  assert.equal(r.groups[0]!.copies, 1);
+  assert.equal(r.groups[0]!.implementations[1]!.copied, true);
+  assert.equal(r.groups[0]!.implementations[0]!.copied, false, 'only true counts');
+
+  s.totals.copies = 2;
+  assert.throws(() => parseReport(s), ReportInvalid);
+  s.totals.copies = -1;
+  assert.throws(() => parseReport(s), ReportInvalid);
+});
