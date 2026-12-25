@@ -1,6 +1,6 @@
 import { ImageResponse } from 'next/og';
 
-export const alt = 'BricoWerx: developers don’t have to start from scratch';
+export const alt = 'BricoWerx: stop building the same feature twice';
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 
@@ -16,8 +16,8 @@ export default function OpengraphImage() {
           ))}
         </div>
         <div style={{ display: 'flex', flexDirection: 'column' }}>
-          <div style={{ fontSize: 84, fontWeight: 700, letterSpacing: -3, lineHeight: 1.02 }}>Developers don’t have to start from scratch</div>
-          <div style={{ fontSize: 34, marginTop: 24, color: '#5B524B' }}>Reuse what you built. Check every site: security, SEO, AEO, accessibility.</div>
+          <div style={{ fontSize: 84, fontWeight: 700, letterSpacing: -3, lineHeight: 1.02 }}>Stop building the same feature twice</div>
+          <div style={{ fontSize: 34, marginTop: 24, color: '#5B524B' }}>One command finds what your team built again, and what it cost. Then reuse it, checked.</div>
         </div>
         <div style={{ fontSize: 32, fontWeight: 700 }}>bricowerx.com</div>
       </div>

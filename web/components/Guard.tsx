@@ -53,7 +53,7 @@ export default function Guard() {
     <section id="guard" className="section-gap guard">
       <div className="container">
         <div className="reveal" style={{ textAlign: 'center' }}>
-          <span className="chip chip-launch">New in 0.3 · Guard</span>
+          <span className="chip chip-launch">Free · Guard</span>
           <h2 style={{ maxWidth: '22ch', margin: '20px auto 0' }}>Safe, findable, affordable. And it stays that way.</h2>
           <p style={{ margin: '20px auto 0', fontSize: 20, maxWidth: '62ch' }}>
             Guard checks your code for security holes, search and AI-agent readiness, and risky or costly AI use, fixes what is mechanical, and keeps

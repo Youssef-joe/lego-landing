@@ -24,8 +24,8 @@ export default function Nav() {
           </a>
           <nav className="nav-center" aria-label="Main navigation">
             <ul className="nav-links">
-              <li><a href="#problem">For leaders</a></li>
               <li><a href="#how">How it works</a></li>
+              <li><a href="/agencies">Agencies</a></li>
               <li><a href="#ai">For AI</a></li>
               <li><a href="#guard">Guard</a></li>
               <li><a href="/builder">Builder</a></li>
@@ -34,7 +34,7 @@ export default function Nav() {
             </ul>
           </nav>
           <div className="nav-cta">
-            <a href="#launch" className="btn-fill">Join the waitlist</a>
+            <a href="/duplicates" className="btn-fill">Get your free report</a>
           </div>
         </div>
       </header>

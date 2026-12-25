@@ -1281,3 +1281,38 @@ h1, h2, h3, h4 { text-align: center; }
 .guard-card, .guard-card h3, .guard-card p,
 .guard-step, .guard-step h3, .guard-step p,
 .guard-mcp, .guard-mcp h2, .guard-mcp h3, .guard-mcp p { text-align: left; }
+
+/* ========== HOME: scan-first hero, steps, get started ========== */
+.btn-ghost {
+  display: inline-flex; align-items: center; justify-content: center;
+  padding: 11px 26px; border-radius: 9999px; border: 1px solid var(--inset);
+  font-family: var(--ff-body); font-size: 16px; font-weight: 500;
+  color: var(--ink); background: var(--page); text-decoration: none;
+  transition: border-color 0.2s, transform 0.15s;
+}
+.btn-ghost:hover { border-color: var(--terracotta); text-decoration: none; transform: translateY(-1px); }
+.band-dark .btn-ghost { background: transparent; color: var(--on-dark); border-color: rgba(255,255,255,0.3); }
+.hero-start { margin-top: 32px; display: flex; flex-direction: column; align-items: center; gap: 16px; }
+.hero-cmd {
+  font-family: var(--ff-mono); font-size: 17px; padding: 12px 22px; border-radius: 14px;
+  background: var(--espresso); color: var(--on-dark); box-shadow: var(--shadow-btn);
+}
+.hero-cmd span { color: var(--code-accent); }
+.hero-ctas { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+.hero-note { font-size: 14px; color: var(--body); }
+.hero-report { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
+.hero-report li {
+  display: grid; grid-template-columns: 1fr auto auto; gap: 12px; align-items: baseline;
+  padding: 10px 12px; background: rgba(255,255,255,0.06); border-radius: 10px; font-size: 14px;
+}
+.hr-name { color: var(--on-dark); }
+.hr-proj { font-family: var(--ff-mono); font-size: 11px; color: var(--on-dark-3); }
+.hr-hours { font-family: var(--ff-mono); font-size: 13px; color: var(--code-accent); min-width: 4ch; text-align: right; }
+.library p.hero-report-total { margin-top: 16px; max-width: none; font-size: 14px; }
+.hero-report-total b { color: var(--on-dark); font-weight: 600; }
+.how-plan { display: inline-block; margin-top: 14px; font-size: 13px; color: var(--terracotta-d); }
+.start-cmds { margin-top: 24px; display: grid; gap: 8px; font-family: var(--ff-mono); font-size: 14px; }
+.start-cmds code { display: block; padding: 10px 14px; border-radius: 10px; background: rgba(255,255,255,0.07); color: var(--on-dark); overflow-x: auto; white-space: nowrap; }
+.start-ctas { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 24px; }
+.term-body > div { white-space: pre; overflow-wrap: normal; }
+@media (max-width: 600px) { .term-body { font-size: 12px; } }

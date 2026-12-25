@@ -13,6 +13,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${SITE}/builder`, changeFrequency: 'monthly', priority: 0.6 },
     { url: `${SITE}/pricing`, changeFrequency: 'monthly', priority: 0.9 },
     { url: `${SITE}/duplicates`, changeFrequency: 'monthly', priority: 0.8 },
+    { url: `${SITE}/agencies`, changeFrequency: 'monthly', priority: 0.9 },
   ];
   for (const section of DOCS) {
     for (const p of section.pages) pages.push({ url: `${SITE}${docHref(p.slug)}`, changeFrequency: 'monthly', priority: 0.7 });

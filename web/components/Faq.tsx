@@ -2,6 +2,29 @@
 
 import { useState } from 'react';
 
+const FAQ: Array<[string, string]> = [
+  [
+    'So what is BricoWerx, in one breath?',
+    'A command-line tool that remembers every feature your team has built, shows what you built more than once, and reuses the version you keep in your next project, checked against that project’s own build.',
+  ],
+  [
+    'Does my code leave my machine?',
+    'No. Scanning and indexing read your code locally and send only feature names and short excerpts to describe each feature. Reuse runs in a local git worktree. A report or receipt you share holds names, summaries and counts, never source code.',
+  ],
+  [
+    'Is it a code generator?',
+    'No. It reuses code your team already shipped and tested. The code is copied into your project and is yours to change; it is not a dependency. When a feature truly is missing, the Builder can write one, tested before you get it.',
+  ],
+  [
+    'Which stacks does it work with?',
+    'Scan and the Duplicate Feature Report work on any JavaScript or TypeScript project. Reuse ports features between TypeScript projects today, best with Next.js and NestJS. Guard checks any project.',
+  ],
+  [
+    'What is free, and what is Team?',
+    'Scan, the Duplicate Feature Report, Guard, site checks and the Console are free. Find, reuse, sync, fleet and shared team memory are on Team: $39 per developer per month, with a 14-day trial.',
+  ],
+];
+
 export default function Faq() {
   const [open, setOpen] = useState<number | null>(null);
 
@@ -26,46 +49,18 @@ export default function Faq() {
             <h2 style={{ textAlign: "center", marginBottom: "64px" } as React.CSSProperties}>Questions worth asking.</h2>
           </div>
           <div className="faq-list reveal">
-            
-            <div className="faq-item">
-              <button className="faq-btn" aria-expanded={open === 0} onClick={() => toggle(0)}>So what is BricoWerx, in one breath?</button>
-              <div className={`faq-answer-wrap ${open === 0 ? 'open' : ''}`}><div className="faq-answer">
-                <p><strong>A command-line tool that keeps your team's proven code as versioned, searchable pieces — so engineers and AI assistants reuse them instead of rebuilding them.</strong></p>
-              </div></div>
-            </div>
-
-            <div className="faq-item">
-              <button className="faq-btn" aria-expanded={open === 1} onClick={() => toggle(1)}>Is it a code generator?</button>
-              <div className={`faq-answer-wrap ${open === 1 ? 'open' : ''}`}><div className="faq-answer">
-                <p>No. BricoWerx does not generate code. It indexes, searches, and manages code your team has already written and validated, allowing you to reuse what works instead of generating a new, unproven version.</p>
-              </div></div>
-            </div>
-
-            <div className="faq-item">
-              <button className="faq-btn" aria-expanded={open === 2} onClick={() => toggle(2)}>Is it a package registry like npm?</button>
-              <div className={`faq-answer-wrap ${open === 2 ? 'open' : ''}`}><div className="faq-answer">
-                <p>No. It operates within your own repository (or a shared local Vault) directly on source files. There is no external registry, no publishing step, and no hidden node_modules folder. Pieces are copied directly into your project where you can see and modify them.</p>
-              </div></div>
-            </div>
-
-            <div className="faq-item">
-              <button className="faq-btn" aria-expanded={open === 3} onClick={() => toggle(3)}>Do I need a server, an account, or a database?</button>
-              <div className={`faq-answer-wrap ${open === 3 ? 'open' : ''}`}><div className="faq-answer">
-                <p>None of the above. The Vault is a plain git directory on your local machine. The search index is a local SQLite database that the binary manages for you. It works completely offline.</p>
-              </div></div>
-            </div>
-
-            <div className="faq-item">
-              <button className="faq-btn" aria-expanded={open === 4} onClick={() => toggle(4)}>Which stacks does it support today?</button>
-              <div className={`faq-answer-wrap ${open === 4 ? 'open' : ''}`}><div className="faq-answer">
-                <p>Because pieces are just files, BricoWerx supports any stack. However, the automated wiring (like updating imports) currently works best for TypeScript/JavaScript ecosystems.</p>
-              </div></div>
-            </div>
+            {FAQ.map(([q, a], i) => (
+              <div className="faq-item" key={q}>
+                <button className="faq-btn" aria-expanded={open === i} onClick={() => toggle(i)}>{q}</button>
+                <div className={`faq-answer-wrap ${open === i ? 'open' : ''}`}><div className="faq-answer">
+                  <p>{a}</p>
+                </div></div>
+              </div>
+            ))}
 
             <div style={{ textAlign: "center", marginTop: "32px", fontSize: "16px", color: "var(--body)" }}>
-              Still have a question? <a href="#" style={{ textDecoration: "underline" }}>Email us</a> / <a href="#" style={{ textDecoration: "underline" }}>GitHub Discussions</a>
+              Still have a question? <a href="/docs" style={{ textDecoration: "underline" }}>Read the docs</a> or <a href="/agencies#pilot" style={{ textDecoration: "underline" }}>talk to us</a>.
             </div>
-
           </div>
         </div>
       </section>

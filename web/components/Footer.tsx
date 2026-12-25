@@ -16,10 +16,11 @@ export default function Footer() {
             <div className="footer-col">
               <h2>Product</h2>
               <ul>
-                <li><a href="#problem">Why BricoWerx</a></li>
                 <li><a href="#how">How it works</a></li>
-                <li><a href="#ai">For AI assistants</a></li>
-                <li><a href="#inside">Architecture</a></li>
+                <li><a href="/agencies">For agencies</a></li>
+                <li><a href="/duplicates">Duplicate Feature Report</a></li>
+                <li><a href="/pricing">Pricing</a></li>
+                <li><a href="/download">Download</a></li>
               </ul>
             </div>
             <div className="footer-col">
@@ -35,14 +36,15 @@ export default function Footer() {
             <div className="footer-col">
               <h2>Elsewhere</h2>
               <ul>
-                <li><a href="#">GitHub</a></li>
+                <li><a href="https://github.com/ScienceWerx-Inc/brico_release">Releases on GitHub</a></li>
+                <li><a href="https://sciencewerx.org">ScienceWerx</a></li>
               </ul>
             </div>
           </div>
           
           <div className="footer-bottom">
             <span>© {new Date().getFullYear()} BricoWerx</span>
-            <span>Open source · offline-first · git is the source of truth</span>
+            <span>Your code stays on your machine</span>
           </div>
         </div>
       </footer>

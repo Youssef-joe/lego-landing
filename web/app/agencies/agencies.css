@@ -1,0 +1,24 @@
+.ag .ck-main { max-width: 1040px; }
+.ag-proof-note { margin: -14px 0 32px; font-size: 14px; color: #857D73; }
+.ag-uses { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin: 18px 0 30px; }
+.ag-use { padding: 22px 24px; }
+.ag-use h3 { margin: 0 0 6px; font-size: 1.1rem; }
+.ag-use p { margin: 0 0 10px; color: #5C554D; font-size: 15px; }
+.ag-use .cx-code { margin: 0; }
+.ag-tag { display: inline-block; margin-left: 8px; font-size: 11px; font-weight: 600; padding: 2px 7px; border-radius: 999px; vertical-align: middle; }
+.ag-free { color: #2F7D4F; background: rgba(47, 125, 79, .1); }
+.ag-team { color: var(--terracotta); background: rgba(193, 85, 44, .1); }
+.ag-math { padding: 22px 24px; margin: 0 0 30px; }
+.ag-math h2 { margin: 0 0 8px; font-size: 1.2rem; }
+.ag-math p { margin: 0; }
+.ag-pilot { display: grid; grid-template-columns: 1.2fr 1fr; gap: 26px; padding: 26px; border: 2px solid var(--terracotta); scroll-margin-top: 80px; }
+.ag-pilot h2 { margin: 0 0 8px; font-size: 1.35rem; }
+.ag-pilot ol { margin: 12px 0 0; padding-left: 20px; display: grid; gap: 6px; color: #5C554D; font-size: 15px; }
+.ag-form { display: grid; gap: 4px; align-content: start; }
+.ag-form .pr-btn { margin-top: 12px; }
+.ag-done { align-self: center; font-weight: 500; color: #2F7D4F; }
+@media (max-width: 800px) {
+  .ag-uses, .ag-pilot { grid-template-columns: 1fr; }
+}
+@media (max-width: 600px) { .ag .cx-nav a:nth-child(n + 3) { display: none; } }
+.ag-use .cx-code { padding-right: 76px; overflow-x: auto; white-space: pre; }

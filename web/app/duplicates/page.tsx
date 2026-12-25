@@ -51,23 +51,23 @@ brico login bwx_…`}</Code>
           </div>
           <div className="cx-card dp-step">
             <div>
-              <h2>Index your projects</h2>
+              <h2>Scan the folder that holds your projects</h2>
               <p className="cx-muted">
-                brico finds the features in each project and describes them. You confirm what it keeps. Your code stays on your machine; only short excerpts
-                are sent to describe each feature.
+                brico finds every project under it, remembers each one&apos;s features, and opens the report when it is done. Your code stays on your
+                machine; only feature names and short excerpts are sent to describe each feature. Run it again later and it only reads what changed.
               </p>
-              <Code>{`brico index ~/clients/acme
-brico index ~/clients/northwind
-brico index ~/clients/globex`}</Code>
+              <Code>{`brico scan ~/clients --dry-run   # just list the projects it found
+brico scan ~/clients             # remember them all, then open the report`}</Code>
             </div>
           </div>
           <div className="cx-card dp-step">
             <div>
-              <h2>See what you rebuilt</h2>
+              <h2>Share what you rebuilt</h2>
               <p className="cx-muted">
-                Open the report on your machine, or share a link with your team or your boss. <code>--anonymize</code> hides client names.
+                The report counts features built again from scratch apart from code copied between projects, which only needs keeping in sync. Share a link
+                with your team or your boss; <code>--anonymize</code> hides client names.
               </p>
-              <Code>{`brico dupes --report --open        # a page on your machine
+              <Code>{`brico dupes --report --open        # open the report again
 brico dupes --share --anonymize    # a link to share`}</Code>
             </div>
           </div>
