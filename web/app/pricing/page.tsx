@@ -24,6 +24,7 @@ const TEAM = [
   'Find: search every project for a feature, ranked by fit',
   'Reuse a feature into another project, checked in a worktree, with a receipt',
   'Fleet: port one feature into many client projects at once',
+  'PR check: a comment on the pull request when someone rebuilds a feature you already have',
   'Team memory your whole team shares, one workspace per client',
   'The Builder: describe a missing feature, get it tested',
   'Support from the people who build it',
